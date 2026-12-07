@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="920" viewBox="100 15 1380 920" fill="none">
+  <title>TC — Blueprint to Reality</title>
+  <desc>Editable vector TC monogram with an illustrative curved wireframe mesh blending into the shaded ice-blue face. Not an actual 3D model.</desc>
+  <defs>
+    <linearGradient id="depth" x1="730" y1="50" x2="855" y2="925" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c3dbfc" />
+      <stop offset="0.18" stop-color="#92b9ef" />
+      <stop offset="0.3" stop-color="#6499e2" />
+      <stop offset="0.5" stop-color="#b4d0f5" />
+      <stop offset="0.7" stop-color="#9dc2f4" />
+      <stop offset="0.92" stop-color="#679ce4" />
+      <stop offset="1" stop-color="#b5d3fa" />
+    </linearGradient>
+    <linearGradient id="tFace" x1="310" y1="145" x2="990" y2="570" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9ab9e5" />
+      <stop offset="0.22" stop-color="#bbd6fa" />
+      <stop offset="0.46" stop-color="#a0c5f7" />
+      <stop offset="0.73" stop-color="#bcd9ff" />
+      <stop offset="1" stop-color="#d5e5fc" />
+    </linearGradient>
+    <radialGradient id="tGlow" cx=".82" cy=".20" r=".8">
+      <stop stop-color="#d4e6ff" stop-opacity=".8" />
+      <stop offset=".55" stop-color="#d8eaff" stop-opacity=".15" />
+      <stop offset="1" stop-color="#7ab0f1" stop-opacity=".2" />
+    </radialGradient>
+    <linearGradient id="base" x1="450" y1="770" x2="1010" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6b9fe5" />
+      <stop offset=".5" stop-color="#91bdf4" />
+      <stop offset="1" stop-color="#bedaff" />
+    </linearGradient>
+    <linearGradient id="bevel" x1="460" y1="860" x2="743" y2="315" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d8e9ff" />
+      <stop offset=".55" stop-color="#e4efff" />
+      <stop offset="1" stop-color="#f3f8ff" />
+    </linearGradient>
+    <linearGradient id="inner" x1="935" y1="332" x2="1032" y2="646" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a3c6f5" />
+      <stop offset=".48" stop-color="#d0e3ff" />
+      <stop offset=".72" stop-color="#c9dffe" />
+      <stop offset=".94" stop-color="#98bdef" />
+      <stop offset="1" stop-color="#c1dcff" />
+    </linearGradient>
+    <linearGradient id="cFace" x1="735" y1="490" x2="1375" y2="797" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7ea9e4" />
+      <stop offset="0.24" stop-color="#9ac3f6" />
+      <stop offset="0.5" stop-color="#b9d5f9" />
+      <stop offset="0.78" stop-color="#d4e3fa" />
+      <stop offset="1" stop-color="#afcdf3" />
+    </linearGradient>
+    <radialGradient id="cGlow" cx=".3" cy=".77" r=".6">
+      <stop stop-color="#d8ebff" stop-opacity=".55" />
+      <stop offset=".47" stop-color="#d3e6ff" stop-opacity=".12" />
+      <stop offset="1" stop-color="#80ace9" stop-opacity=".08" />
+    </radialGradient>
+    <linearGradient id="edge" x1="500" y1="90" x2="950" y2="940" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f6fbff" />
+      <stop offset=".42" stop-color="#e4f1ff" />
+      <stop offset=".8" stop-color="#d8eaff" />
+      <stop offset="1" stop-color="#98c1f5" />
+    </linearGradient>
+    <path id="t" d="M 118,327 C 122,229 145,178 198,145 C 216,134 236,128 257,126 L 1283,33 C 1346,27 1384,75 1384,157 L 1384,237 C 1384,256 1376,263 1357,265 L 724,299 C 709,300 704,303 696,317 L 389,884 C 384,893 381,895 370,895 L 354,895 C 344,895 340,891 343,877 L 436,343 C 439,327 435,321 423,322 L 131,343 C 120,343 116,338 118,327 Z" />
+    <path id="c" d="M 1049,310 C 954,318 882,391 868,486 C 857,551 873,603 914,629 C 933,641 950,644 978,642 L 1376,621 C 1388,620 1395,627 1392,648 L 1373,827 C 1369,868 1353,890 1319,894 L 982,912 C 942,915 912,912 880,900 C 753,853 671,733 670,607 C 668,489 721,374 806,320 C 846,308 921,303 1049,310 Z" />
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="16" />
+    </filter>
+    <filter id="medium" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+    <filter id="rim" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.2" />
+    </filter>
+    <filter id="broad" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="35" />
+    </filter>
+    <clipPath id="tClip">
+      <use href="#t" />
+    </clipPath>
+    <clipPath id="cClip">
+      <use href="#c" />
+    </clipPath>
+    <radialGradient id="whiteGlow">
+      <stop offset="0" stop-color="#f7fbff" stop-opacity="1" />
+      <stop offset="0.35" stop-color="#f7fbff" stop-opacity="0.73" />
+      <stop offset="0.7" stop-color="#f7fbff" stop-opacity="0.23" />
+      <stop offset="1" stop-color="#f7fbff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="blueShade">
+      <stop offset="0" stop-color="#467fc8" stop-opacity="1" />
+      <stop offset="0.35" stop-color="#467fc8" stop-opacity="0.73" />
+      <stop offset="0.7" stop-color="#467fc8" stop-opacity="0.23" />
+      <stop offset="1" stop-color="#467fc8" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="paleGlow">
+      <stop offset="0" stop-color="#d4e9ff" stop-opacity="1" />
+      <stop offset="0.35" stop-color="#d4e9ff" stop-opacity="0.73" />
+      <stop offset="0.7" stop-color="#d4e9ff" stop-opacity="0.23" />
+      <stop offset="1" stop-color="#d4e9ff" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="bodyClip">
+      <use href="#bodyShape" />
+    </clipPath>
+    <path d="M 1283,33 C 1328,26 1401,52 1428,95 C 1454,137 1460,191 1463,252 C 1465,283 1455,297 1433,299 L 1122,320 C 1015,326 944,403 939,481 C 932,556 961,621 1048,637 L 1376,621 C 1393,622 1419,631 1440,637 C 1457,643 1465,652 1463,675 L 1443,854 C 1438,902 1412,921 1376,923 L 980,917 L 367,907 C 347,908 338,899 341,882 L 433,357 L 179,371 C 155,373 128,355 118,337 L 1283,33 Z" id="blueprintSilhouette" />
+    <clipPath id="blueprintClip">
+      <use href="#blueprintSilhouette" />
+      <use href="#t" />
+      <use href="#c" />
+    </clipPath>
+    <linearGradient id="solidReveal" x1="100" y1="0" x2="1480" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" />
+      <stop offset=".34" stop-color="#000" />
+      <stop offset=".60" stop-color="#fff" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <mask id="solidRevealMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1663" height="1040" style="mask-type:luminance">
+      <rect width="1663" height="1040" fill="url(#solidReveal)" />
+    </mask>
+    <linearGradient id="wireReveal" x1="100" y1="0" x2="1480" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset=".37" stop-color="#fff" />
+      <stop offset=".62" stop-color="#000" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+    <mask id="wireRevealMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1663" height="1040" style="mask-type:luminance">
+      <rect width="1663" height="1040" fill="url(#wireReveal)" />
+    </mask>
+  </defs>
+  <g mask="url(#wireRevealMask)">
+    <rect x="0" y="0" width="1663" height="1040" clip-path="url(#blueprintClip)" fill="#d7e7ff" fill-opacity=".10" />
+    <g clip-path="url(#blueprintClip)" fill="none" stroke="#7197dc" stroke-width="1" opacity=".62">
+      <path d="M100 10 C124 180 153 245 114 370 S64 700 109 940" />
+      <path d="M122 10 C146 180 175 245 136 370 S86 700 131 940" />
+      <path d="M144 10 C168 180 197 245 158 370 S108 700 153 940" />
+      <path d="M166 10 C190 180 219 245 180 370 S130 700 175 940" />
+      <path d="M188 10 C212 180 241 245 202 370 S152 700 197 940" />
+      <path d="M210 10 C234 180 263 245 224 370 S174 700 219 940" />
+      <path d="M232 10 C256 180 285 245 246 370 S196 700 241 940" />
+      <path d="M254 10 C278 180 307 245 268 370 S218 700 263 940" />
+      <path d="M276 10 C300 180 329 245 290 370 S240 700 285 940" />
+      <path d="M298 10 C322 180 351 245 312 370 S262 700 307 940" />
+      <path d="M320 10 C344 180 373 245 334 370 S284 700 329 940" />
+      <path d="M342 10 C366 180 395 245 356 370 S306 700 351 940" />
+      <path d="M364 10 C388 180 417 245 378 370 S328 700 373 940" />
+      <path d="M386 10 C410 180 439 245 400 370 S350 700 395 940" />
+      <path d="M408 10 C432 180 461 245 422 370 S372 700 417 940" />
+      <path d="M430 10 C454 180 483 245 444 370 S394 700 439 940" />
+      <path d="M452 10 C476 180 505 245 466 370 S416 700 461 940" />
+      <path d="M474 10 C498 180 527 245 488 370 S438 700 483 940" />
+      <path d="M496 10 C520 180 549 245 510 370 S460 700 505 940" />
+      <path d="M518 10 C542 180 571 245 532 370 S482 700 527 940" />
+      <path d="M540 10 C564 180 593 245 554 370 S504 700 549 940" />
+      <path d="M562 10 C586 180 615 245 576 370 S526 700 571 940" />
+      <path d="M584 10 C608 180 637 245 598 370 S548 700 593 940" />
+      <path d="M606 10 C630 180 659 245 620 370 S570 700 615 940" />
+      <path d="M628 10 C652 180 681 245 642 370 S592 700 637 940" />
+      <path d="M650 10 C674 180 703 245 664 370 S614 700 659 940" />
+      <path d="M672 10 C696 180 725 245 686 370 S636 700 681 940" />
+      <path d="M694 10 C718 180 747 245 708 370 S658 700 703 940" />
+      <path d="M716 10 C740 180 769 245 730 370 S680 700 725 940" />
+      <path d="M738 10 C762 180 791 245 752 370 S702 700 747 940" />
+      <path d="M760 10 C784 180 813 245 774 370 S724 700 769 940" />
+      <path d="M782 10 C806 180 835 245 796 370 S746 700 791 940" />
+      <path d="M804 10 C828 180 857 245 818 370 S768 700 813 940" />
+      <path d="M826 10 C850 180 879 245 840 370 S790 700 835 940" />
+      <path d="M848 10 C872 180 901 245 862 370 S812 700 857 940" />
+      <path d="M870 10 C894 180 923 245 884 370 S834 700 879 940" />
+      <path d="M892 10 C916 180 945 245 906 370 S856 700 901 940" />
+      <path d="M914 10 C938 180 967 245 928 370 S878 700 923 940" />
+      <path d="M936 10 C960 180 989 245 950 370 S900 700 945 940" />
+      <path d="M958 10 C982 180 1011 245 972 370 S922 700 967 940" />
+      <path d="M980 10 C1004 180 1033 245 994 370 S944 700 989 940" />
+      <path d="M1002 10 C1026 180 1055 245 1016 370 S966 700 1011 940" />
+      <path d="M1024 10 C1048 180 1077 245 1038 370 S988 700 1033 940" />
+      <path d="M1046 10 C1070 180 1099 245 1060 370 S1010 700 1055 940" />
+      <path d="M1068 10 C1092 180 1121 245 1082 370 S1032 700 1077 940" />
+      <path d="M1090 10 C1114 180 1143 245 1104 370 S1054 700 1099 940" />
+      <path d="M1112 10 C1136 180 1165 245 1126 370 S1076 700 1121 940" />
+      <path d="M1134 10 C1158 180 1187 245 1148 370 S1098 700 1143 940" />
+      <path d="M1156 10 C1180 180 1209 245 1170 370 S1120 700 1165 940" />
+      <path d="M1178 10 C1202 180 1231 245 1192 370 S1142 700 1187 940" />
+      <path d="M1200 10 C1224 180 1253 245 1214 370 S1164 700 1209 940" />
+      <path d="M1222 10 C1246 180 1275 245 1236 370 S1186 700 1231 940" />
+      <path d="M1244 10 C1268 180 1297 245 1258 370 S1208 700 1253 940" />
+      <path d="M1266 10 C1290 180 1319 245 1280 370 S1230 700 1275 940" />
+      <path d="M1288 10 C1312 180 1341 245 1302 370 S1252 700 1297 940" />
+      <path d="M1310 10 C1334 180 1363 245 1324 370 S1274 700 1319 940" />
+      <path d="M1332 10 C1356 180 1385 245 1346 370 S1296 700 1341 940" />
+      <path d="M1354 10 C1378 180 1407 245 1368 370 S1318 700 1363 940" />
+      <path d="M1376 10 C1400 180 1429 245 1390 370 S1340 700 1385 940" />
+      <path d="M1398 10 C1422 180 1451 245 1412 370 S1362 700 1407 940" />
+      <path d="M1420 10 C1444 180 1473 245 1434 370 S1384 700 1429 940" />
+      <path d="M1442 10 C1466 180 1495 245 1456 370 S1406 700 1451 940" />
+      <path d="M1464 10 C1488 180 1517 245 1478 370 S1428 700 1473 940" />
+      <path d="M1486 10 C1510 180 1539 245 1500 370 S1450 700 1495 940" />
+      <path d="M80 22 C350 -2 520 50 770 32 S1200 2 1500 25" />
+      <path d="M80 42 C350 18 520 70 770 52 S1200 22 1500 45" />
+      <path d="M80 62 C350 38 520 90 770 72 S1200 42 1500 65" />
+      <path d="M80 82 C350 58 520 110 770 92 S1200 62 1500 85" />
+      <path d="M80 102 C350 78 520 130 770 112 S1200 82 1500 105" />
+      <path d="M80 122 C350 98 520 150 770 132 S1200 102 1500 125" />
+      <path d="M80 142 C350 118 520 170 770 152 S1200 122 1500 145" />
+      <path d="M80 162 C350 138 520 190 770 172 S1200 142 1500 165" />
+      <path d="M80 182 C350 158 520 210 770 192 S1200 162 1500 185" />
+      <path d="M80 202 C350 178 520 230 770 212 S1200 182 1500 205" />
+      <path d="M80 222 C350 198 520 250 770 232 S1200 202 1500 225" />
+      <path d="M80 242 C350 218 520 270 770 252 S1200 222 1500 245" />
+      <path d="M80 262 C350 238 520 290 770 272 S1200 242 1500 265" />
+      <path d="M80 282 C350 258 520 310 770 292 S1200 262 1500 285" />
+      <path d="M80 302 C350 278 520 330 770 312 S1200 282 1500 305" />
+      <path d="M80 322 C350 298 520 350 770 332 S1200 302 1500 325" />
+      <path d="M80 342 C350 318 520 370 770 352 S1200 322 1500 345" />
+      <path d="M80 362 C350 338 520 390 770 372 S1200 342 1500 365" />
+      <path d="M80 382 C350 358 520 410 770 392 S1200 362 1500 385" />
+      <path d="M80 402 C350 378 520 430 770 412 S1200 382 1500 405" />
+      <path d="M80 422 C350 398 520 450 770 432 S1200 402 1500 425" />
+      <path d="M80 442 C350 418 520 470 770 452 S1200 422 1500 445" />
+      <path d="M80 462 C350 438 520 490 770 472 S1200 442 1500 465" />
+      <path d="M80 482 C350 458 520 510 770 492 S1200 462 1500 485" />
+      <path d="M80 502 C350 478 520 530 770 512 S1200 482 1500 505" />
+      <path d="M80 522 C350 498 520 550 770 532 S1200 502 1500 525" />
+      <path d="M80 542 C350 518 520 570 770 552 S1200 522 1500 545" />
+      <path d="M80 562 C350 538 520 590 770 572 S1200 542 1500 565" />
+      <path d="M80 582 C350 558 520 610 770 592 S1200 562 1500 585" />
+      <path d="M80 602 C350 578 520 630 770 612 S1200 582 1500 605" />
+      <path d="M80 622 C350 598 520 650 770 632 S1200 602 1500 625" />
+      <path d="M80 642 C350 618 520 670 770 652 S1200 622 1500 645" />
+      <path d="M80 662 C350 638 520 690 770 672 S1200 642 1500 665" />
+      <path d="M80 682 C350 658 520 710 770 692 S1200 662 1500 685" />
+      <path d="M80 702 C350 678 520 730 770 712 S1200 682 1500 705" />
+      <path d="M80 722 C350 698 520 750 770 732 S1200 702 1500 725" />
+      <path d="M80 742 C350 718 520 770 770 752 S1200 722 1500 745" />
+      <path d="M80 762 C350 738 520 790 770 772 S1200 742 1500 765" />
+      <path d="M80 782 C350 758 520 810 770 792 S1200 762 1500 785" />
+      <path d="M80 802 C350 778 520 830 770 812 S1200 782 1500 805" />
+      <path d="M80 822 C350 798 520 850 770 832 S1200 802 1500 825" />
+      <path d="M80 842 C350 818 520 870 770 852 S1200 822 1500 845" />
+      <path d="M80 862 C350 838 520 890 770 872 S1200 842 1500 865" />
+      <path d="M80 882 C350 858 520 910 770 892 S1200 862 1500 885" />
+      <path d="M80 902 C350 878 520 930 770 912 S1200 882 1500 905" />
+      <path d="M80 922 C350 898 520 950 770 932 S1200 902 1500 925" />
+      <path d="M80 942 C350 918 520 970 770 952 S1200 922 1500 945" />
+    </g>
+    <use href="#t" fill="none" stroke="#6792d9" stroke-width="2" opacity=".82" />
+    <use href="#c" fill="none" stroke="#6792d9" stroke-width="2" opacity=".82" />
+  </g>
+  <g mask="url(#solidRevealMask)">
+    <g id="extruded-body">
+      <path fill="url(#depth)" d="M 1283,33 C 1328,26 1401,52 1428,95 C 1454,137 1460,191 1463,252 C 1465,283 1455,297 1433,299 L 1122,320 C 1015,326 944,403 939,481 C 932,556 961,621 1048,637 L 1376,621 C 1393,622 1419,631 1440,637 C 1457,643 1465,652 1463,675 L 1443,854 C 1438,902 1412,921 1376,923 L 980,917 L 367,907 C 347,908 338,899 341,882 L 433,357 L 179,371 C 155,373 128,355 118,337 L 1283,33 Z" id="bodyShape" />
+      <path fill="url(#base)" d="M 810,309 C 871,290 970,302 1050,310 C 889,380 803,545 881,714 L 980,916 L 396,903 L 809,316 Z" />
+      <path fill="#729fdf" opacity=".35" d="M 396,894 C 574,887 755,894 979,906 L 1374,916 L 1377,923 L 980,917 L 367,907 Z" />
+      <g clip-path="url(#bodyClip)">
+        <ellipse cx="1433" cy="146" rx="62" ry="152" fill="url(#whiteGlow)" opacity="0.42" transform="rotate(-20 1433 146)" />
+        <ellipse cx="1438" cy="272" rx="97" ry="43" fill="url(#blueShade)" opacity="0.36" transform="rotate(-5 1438 272)" />
+        <ellipse cx="1434" cy="696" rx="53" ry="172" fill="url(#paleGlow)" opacity="0.67" transform="rotate(8 1434 696)" />
+        <ellipse cx="1424" cy="864" rx="79" ry="55" fill="url(#blueShade)" opacity="0.3" transform="rotate(-15 1424 864)" />
+        <path d="M 1392,643 L 1374,827 C 1370,870 1354,893 1320,899" fill="none" stroke="#4f83c2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.58" filter="url(#rim)" />
+        <path d="M 1383,650 L 1365,827 C 1361,862 1347,881 1317,884" fill="none" stroke="#edf6ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" filter="url(#medium)" />
+        <path d="M 396,899 C 572,891 754,901 981,910 L 1374,919" fill="none" stroke="#477cbf" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" filter="url(#medium)" />
+        <path d="M 1388,157 L 1388,237 C 1388,260 1378,270 1359,272" fill="none" stroke="#6d9bd4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#rim)" />
+      </g>
+    </g>
+    <g id="c-inner-wall">
+      <path fill="url(#inner)" d="M 1049,310 L 1122,320 C 1015,326 944,403 939,481 C 932,556 961,621 1048,637 L 978,642 C 950,644 933,641 914,629 C 873,603 857,551 868,486 C 882,391 954,318 1049,310 Z" />
+    </g>
+    <g id="c-front">
+      <use href="#c" fill="url(#cFace)" />
+      <use href="#c" fill="url(#cGlow)" />
+      <g clip-path="url(#cClip)">
+        <ellipse cx="786" cy="541" rx="145" ry="380" fill="url(#blueShade)" opacity="0.28" transform="rotate(-23 786 541)" />
+        <ellipse cx="860" cy="747" rx="86" ry="269" fill="url(#whiteGlow)" opacity="0.42" transform="rotate(-31 860 747)" />
+        <ellipse cx="1240" cy="718" rx="226" ry="150" fill="url(#whiteGlow)" opacity="0.28" transform="rotate(-20 1240 718)" />
+        <ellipse cx="1190" cy="850" rx="300" ry="80" fill="url(#paleGlow)" opacity="0.5" transform="rotate(-3 1190 850)" />
+        <path d="M 1060,309 C 953,316 881,388 867,486 C 853,562 882,634 958,643 L 1384,621" fill="none" stroke="#f3f9ff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity="0.62" filter="url(#medium)" />
+        <path d="M 1392,636 L 1373,827 C 1369,868 1353,890 1319,894 L 982,912 C 940,916 906,909 880,900 C 753,853 671,733 670,607 C 669,552 677,513 687,477" fill="none" stroke="#719fd7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="0.38" filter="url(#medium)" />
+        <path d="M 1385,653 L 1368,827 C 1364,866 1348,885 1317,890 L 983,906 C 939,909 911,905 881,893 C 758,846 678,730 676,605 C 675,551 681,512 693,477" fill="none" stroke="#eaf5ff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" filter="url(#medium)" />
+      </g>
+      <path stroke="url(#edge)" stroke-width="2" stroke-linecap="round" d="M 1049,310 C 954,318 882,391 868,486 C 857,551 873,603 914,629 C 933,641 950,644 978,642 L 1376,621 C 1388,620 1395,627 1392,648 L 1373,827 C 1369,868 1353,890 1319,894 L 982,912 C 942,915 912,912 880,900 C 753,853 671,733 670,607 C 669,552 677,513 687,477" opacity=".85" />
+      <path stroke="#83b0e9" stroke-opacity=".5" stroke-width="4" d="M 1395,642 L 1378,828 C 1373,875 1354,898 1322,901" />
+    </g>
+    <g id="t-diagonal-bevel">
+      <path fill="url(#bevel)" d="M 724,299 L 849,302 C 823,303 813,308 803,324 L 415,889 C 409,898 402,903 392,904 L 355,903 C 344,903 339,897 343,877 C 340,891 344,895 354,895 L 370,895 C 381,895 384,893 389,884 L 696,317 C 704,303 709,300 724,299 Z" />
+    </g>
+    <g id="t-front">
+      <use href="#t" fill="url(#tFace)" />
+      <use href="#t" fill="url(#tGlow)" />
+      <g clip-path="url(#tClip)">
+        <ellipse cx="368" cy="201" rx="230" ry="91" fill="url(#blueShade)" opacity="0.2" transform="rotate(-9 368 201)" />
+        <ellipse cx="589" cy="224" rx="105" ry="353" fill="url(#whiteGlow)" opacity="0.32" transform="rotate(27 589 224)" />
+        <ellipse cx="1032" cy="122" rx="386" ry="153" fill="url(#paleGlow)" opacity="0.25" transform="rotate(-6 1032 122)" />
+        <ellipse cx="415" cy="638" rx="102" ry="257" fill="url(#blueShade)" opacity="0.18" transform="rotate(12 415 638)" />
+        <ellipse cx="489" cy="616" rx="57" ry="232" fill="url(#whiteGlow)" opacity="0.32" transform="rotate(19 489 616)" />
+        <path d="M 124,326 C 128,226 149,177 201,146 C 220,135 238,131 258,129 L 1283,36 C 1341,31 1380,77 1380,157 L 1380,237 C 1380,254 1373,260 1355,262 L 724,296" fill="none" stroke="#edf7ff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.62" filter="url(#medium)" />
+        <path d="M 125,340 L 422,319 C 441,316 445,326 442,345 L 349,878 C 346,890 349,893 357,892" fill="none" stroke="#729fd7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" filter="url(#medium)" />
+        <path d="M 131,337 L 423,316 C 442,314 446,327 443,345" fill="none" stroke="#f6fbff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" filter="url(#rim)" />
+        <path d="M 1289,34 C 1350,35 1386,80 1386,157 L 1386,237 C 1386,259 1377,269 1357,271 L 724,305" fill="none" stroke="#6596d6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#medium)" />
+      </g>
+      <path stroke="url(#edge)" stroke-width="2.3" stroke-linejoin="round" d="M 118,327 C 122,229 145,178 198,145 C 216,134 236,128 257,126 L 1283,33 C 1346,27 1384,75 1384,157 L 1384,237 C 1384,256 1376,263 1357,265 L 724,299 C 709,300 704,303 696,317 L 389,884 C 384,893 381,895 370,895 L 354,895" />
+      <path stroke="#ecf6ff" stroke-width="2.5" stroke-opacity=".8" d="M 131,343 L 423,322 C 435,321 439,327 436,343" />
+      <path stroke="#82afe8" stroke-width="3" stroke-opacity=".4" d="M 1298,34 C 1358,40 1388,86 1388,157 L 1388,237 C 1388,256 1380,267 1360,270" />
+    </g>
+  </g>
+</svg>

@@ -31,65 +31,12 @@ export function Teconz3DShowcase() {
       />
 
       <svg
-        viewBox="0 0 640 500"
+        viewBox="0 0 640 400"
         className="relative z-10 h-full w-full overflow-visible"
         fill="none"
         aria-label="TC blue dimensional logo"
       >
         <defs>
-          {/* Lower pedestal floor ambient shadow */}
-          <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#8AA8DC" stopOpacity="0.48" />
-            <stop offset="65%" stopColor="#B4C9EC" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#DCE6FA" stopOpacity="0" />
-          </radialGradient>
-
-          {/* Lower pedestal cylindrical side */}
-          <linearGradient id="lowerSideGrad" x1="48" y1="0" x2="604" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#CFDDF3" />
-            <stop offset="22%" stopColor="#ECF2FD" />
-            <stop offset="50%" stopColor="#FAFCFF" />
-            <stop offset="78%" stopColor="#DBE6F8" />
-            <stop offset="100%" stopColor="#C1D2EE" />
-          </linearGradient>
-
-          {/* Lower pedestal top ellipse */}
-          <linearGradient id="lowerTopGrad" x1="110" y1="360" x2="540" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="55%" stopColor="#F2F6FF" />
-            <stop offset="100%" stopColor="#DFEAFA" />
-          </linearGradient>
-
-          {/* Upper pedestal side */}
-          <linearGradient id="upperSideGrad" x1="116" y1="0" x2="572" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#D2E0F5" />
-            <stop offset="26%" stopColor="#F1F6FE" />
-            <stop offset="54%" stopColor="#FFFFFF" />
-            <stop offset="82%" stopColor="#DAE5F7" />
-            <stop offset="100%" stopColor="#BFD1EE" />
-          </linearGradient>
-
-          {/* Upper pedestal top ellipse */}
-          <linearGradient id="upperTopGrad" x1="145" y1="305" x2="545" y2="385" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="58%" stopColor="#F3F7FF" />
-            <stop offset="100%" stopColor="#E1EBFA" />
-          </linearGradient>
-
-          {/* Soft contact shadows */}
-          <radialGradient id="pedestalCastShadow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#6D94DC" stopOpacity="0.34" />
-            <stop offset="68%" stopColor="#93B2E8" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#D8E5FA" stopOpacity="0" />
-          </radialGradient>
-
-          <filter id="softBlur14" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="12" />
-          </filter>
-          <filter id="softBlur8" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="7" />
-          </filter>
-
           {/* ---- User TC blue dimensional logo defs ---- */}
           <linearGradient
             id="tc3d-depth"
@@ -242,90 +189,16 @@ export function Teconz3DShowcase() {
           />
         </defs>
 
-        {/* ---- 1. FLOOR SHADOW UNDER LOWER PEDESTAL ---- */}
-        <ellipse
-          cx="326"
-          cy="466"
-          rx="286"
-          ry="40"
-          fill="url(#floorShadow)"
-          filter="url(#softBlur14)"
-        />
-
-        {/* ---- 2. LOWER CYLINDRICAL PEDESTAL ---- */}
-        <path
-          d="M 48 412 L 48 446 A 278 48 0 0 0 604 446 L 604 412 Z"
-          fill="url(#lowerSideGrad)"
-        />
-        <path
-          d="M 48 446 A 278 48 0 0 0 604 446"
-          stroke="rgba(160, 184, 224, 0.45)"
-          strokeWidth="1.4"
-          fill="none"
-        />
-        <ellipse cx="326" cy="412" rx="278" ry="48" fill="url(#lowerTopGrad)" />
-        <ellipse
-          cx="326"
-          cy="412"
-          rx="277.2"
-          ry="47.3"
-          stroke="rgba(255, 255, 255, 0.94)"
-          strokeWidth="1.6"
-          fill="none"
-        />
-
-        {/* ---- 3. UPPER CYLINDRICAL PEDESTAL ---- */}
-        <ellipse
-          cx="344"
-          cy="402"
-          rx="240"
-          ry="38"
-          fill="url(#pedestalCastShadow)"
-          filter="url(#softBlur8)"
-        />
-        <path
-          d="M 116 346 L 116 390 A 228 40 0 0 0 572 390 L 572 346 Z"
-          fill="url(#upperSideGrad)"
-        />
-        <ellipse cx="344" cy="346" rx="228" ry="40" fill="url(#upperTopGrad)" />
-        <ellipse
-          cx="344"
-          cy="346"
-          rx="227.2"
-          ry="39.3"
-          stroke="rgba(255, 255, 255, 0.96)"
-          strokeWidth="1.5"
-          fill="none"
-        />
-
-        {/* ---- 4. TC BLUE DIMENSIONAL LOGO ---- */}
+        {/* ---- TC BLUE DIMENSIONAL LOGO ---- */}
         <g
           style={{
             transform: `translate(${tilt.x * -10}px, ${tilt.y * -7}px)`,
             transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
-          {/* Contact shadows beneath T stem and C base on upper pedestal */}
-          <ellipse
-            cx="154"
-            cy="357"
-            rx="38"
-            ry="10"
-            fill="url(#pedestalCastShadow)"
-            filter="url(#softBlur8)"
-          />
-          <ellipse
-            cx="438"
-            cy="361"
-            rx="132"
-            ry="17"
-            fill="url(#pedestalCastShadow)"
-            filter="url(#softBlur8)"
-          />
-
           <svg
-            x="38"
-            y="14"
+            x="50"
+            y="20"
             width="540"
             height="360"
             viewBox="100 15 1380 920"

@@ -1,11 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { ArrowRight, Briefcase, Info, Layers, Mail } from "lucide-react"
+import { ArrowRight, Briefcase, Home, Info, Layers, Mail } from "lucide-react"
 import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar"
 import { TeconzLogo } from "@/components/teconz-logo"
 
 const NAV_ITEMS: LiquidNavItem[] = [
+  {
+    label: "Home",
+    href: "/",
+    icon: <Home className="h-[18px] w-[18px]" strokeWidth={1.9} />,
+    fx: "pop",
+  },
   {
     label: "Services",
     href: "#services",

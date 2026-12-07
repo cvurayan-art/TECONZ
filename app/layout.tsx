@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TECONZ — Your Digital Growth Partner",
+  title: "TECONZ — Your next big move",
   description:
     "Websites, marketing and AI solutions built to move your business forward.",
 };
@@ -27,9 +27,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F5F8FF] text-[#0B1528] font-sans selection:bg-[#1755EB]/15 selection:text-[#0B1528]">
+      <body className="min-h-full flex flex-col bg-[#dce9fa] text-[#020c20] font-sans selection:bg-[#0755ff]/15 selection:text-[#020c20]">
         {children}
       </body>
     </html>
