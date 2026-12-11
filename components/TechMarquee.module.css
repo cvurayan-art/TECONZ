@@ -1,0 +1,63 @@
+.marquee {
+  overflow: hidden;
+  padding: 22px 0;
+  background: #fff;
+  border-top: 1px solid rgba(11, 77, 255, 0.14);
+  border-bottom: 1px solid rgba(11, 77, 255, 0.14);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* Soft fade on both edges. Delete this block for hard edges like the screenshot. */
+@supports (mask-image: linear-gradient(#000, #000)) {
+  .marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: slide 28s linear infinite; /* change 28s to speed up or slow down */
+}
+
+/* Pause when the visitor hovers over the strip */
+.marquee:hover .track {
+  animation-play-state: paused;
+}
+
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Padding (not gap) keeps both copies exactly equal width, so the loop has no jump */
+.item {
+  padding-right: 56px;
+  font-size: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #9aa8c9;
+  transition: color 0.2s;
+}
+
+.item:hover {
+  color: #0b4dff;
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+  .marquee {
+    overflow-x: auto;
+  }
+}
