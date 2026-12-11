@@ -2,62 +2,8 @@
 
 import * as React from "react"
 import Link from "next/link"
+import TechMarquee from "@/components/TechMarquee"
 import "./teconz-hero.css"
-
-const SERVICE_ITEMS = [
-  {
-    label: "Web & Commerce",
-    href: "/services#web-commerce",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m12 3 10 5-10 5L2 8Z" />
-        <path d="m2 12 10 5 10-5M2 16l10 5 10-5" />
-      </svg>
-    ),
-  },
-  {
-    label: "Marketing & Creative",
-    href: "/services#marketing-creative",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m15 4-9 4H3v8h3l9 4V4Zm0 0 6-2v20l-6-2M6 16l2 6h4l-2-4M3 9l-1 1v4l1 1" />
-      </svg>
-    ),
-  },
-  {
-    label: "Software & AI",
-    href: "/services#software-ai",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-16-4 20" />
-      </svg>
-    ),
-  },
-] as const
 
 function ArrowIcon() {
   return (
@@ -93,10 +39,10 @@ export function TeconzHero() {
               built to move your business forward.
             </p>
             <div className="teconz-actions">
-              <a className="teconz-primary" href="/contact">
+              <Link className="teconz-primary" href="/contact">
                 <span>Start a Project</span>
                 <ArrowIcon />
-              </a>
+              </Link>
               <Link className="teconz-secondary" href="/work">
                 Explore Our Work
               </Link>
@@ -158,14 +104,7 @@ export function TeconzHero() {
           </div>
         </section>
 
-        <nav className="teconz-services" id="services" aria-label="Our services">
-          {SERVICE_ITEMS.map((item) => (
-            <a key={item.label} className="teconz-service" href={item.href}>
-              {item.icon}
-              <span>{item.label}</span>
-            </a>
-          ))}
-        </nav>
+        <TechMarquee />
       </main>
     </div>
   )

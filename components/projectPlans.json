@@ -1,0 +1,65 @@
+[
+  {
+    "id": "website",
+    "label": "Build a website",
+    "service": "Web & Commerce",
+    "title": "From first click to launch.",
+    "intro": "Give visitors a clear path from discovering your business to taking action.",
+    "steps": [
+      {
+        "title": "Map the visitor journey",
+        "body": "Choose the one action that matters most: a purchase, a booking or an enquiry. Sketch the shortest path from your homepage to that action."
+      },
+      {
+        "title": "Prototype the key screens",
+        "body": "Design the homepage and one key decision page. Test the main call to action on a phone before building the rest."
+      },
+      {
+        "title": "Launch with measurement",
+        "body": "Check forms, checkout and page speed. Set up conversion tracking and use the first visits to spot where people get stuck."
+      }
+    ]
+  },
+  {
+    "id": "growth",
+    "label": "Grow sales",
+    "service": "Marketing & Creative",
+    "title": "Find the message that sells.",
+    "intro": "Connect one offer to a specific audience, then test what earns a sale.",
+    "steps": [
+      {
+        "title": "Choose the offer and audience",
+        "body": "Pick one product or service, one audience and one buying objection. Use your margins to decide what an affordable sale looks like."
+      },
+      {
+        "title": "Test three creative angles",
+        "body": "Build one product demo, one problem-and-solution ad and one customer story. Keep the offer consistent so you can compare the messages."
+      },
+      {
+        "title": "Follow the sale back to the ad",
+        "body": "Track the journey from ad to landing page to purchase. Review cost per sale alongside margin before increasing spend."
+      }
+    ]
+  },
+  {
+    "id": "automation",
+    "label": "Automate work",
+    "service": "Software & AI",
+    "title": "Give your team time back.",
+    "intro": "Start with one repetitive handoff and turn it into a workflow your team can trust.",
+    "steps": [
+      {
+        "title": "Trace one recurring task",
+        "body": "Follow a real example from trigger to completion. Write down who owns it, what information moves and where delays happen."
+      },
+      {
+        "title": "Build the smallest useful flow",
+        "body": "Connect one input to one destination. Add a human review step for uncertain or sensitive decisions."
+      },
+      {
+        "title": "Pilot it with real exceptions",
+        "body": "Test missing inputs, duplicate events and retries. Compare the manual effort before and after, then decide where to expand."
+      }
+    ]
+  }
+]
