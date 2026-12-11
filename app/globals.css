@@ -135,7 +135,7 @@
   --n-fg: #081329;
   --n-fg-soft: rgba(11, 24, 52, 0.72);
   --n-rim: rgba(255, 255, 255, 0.94);
-  padding: 7px;
+  padding: 8px;
   gap: 4px;
 }
 
@@ -151,8 +151,8 @@
 }
 
 .nimbus-nav.teconz-liquid-nav .nimbus-drop {
-  top: 7px;
-  bottom: 7px;
+  top: 8px;
+  bottom: 8px;
   background:
     radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.12) 55%),
     rgba(255, 255, 255, 0.65);
@@ -164,10 +164,10 @@
 }
 
 .nimbus-nav.teconz-liquid-nav .nimbus-item {
-  height: 48px;
-  padding: 0 22px;
-  gap: 9px;
-  font-size: 15.5px;
+  height: 44px;
+  padding: 0 20px;
+  gap: 8px;
+  font-size: 15px;
   font-weight: 600;
 }
 

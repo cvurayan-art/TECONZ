@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { TeconzHeader } from "@/components/teconz-header"
+import Link from "next/link"
 import "./teconz-hero.css"
 
 const SERVICE_ITEMS = [
@@ -78,10 +78,6 @@ function ArrowIcon() {
 export function TeconzHero() {
   return (
     <div className="relative w-full bg-[#dce9fa]">
-      <div className="teconz-header-slot">
-        <TeconzHeader />
-      </div>
-
       <main className="teconz-hero">
         <section className="teconz-stage" aria-labelledby="teconz-title">
           <div className="teconz-copy">
@@ -101,9 +97,9 @@ export function TeconzHero() {
                 <span>Start a Project</span>
                 <ArrowIcon />
               </a>
-              <a className="teconz-secondary" href="/work">
+              <Link className="teconz-secondary" href="/work">
                 Explore Our Work
-              </a>
+              </Link>
             </div>
           </div>
 
