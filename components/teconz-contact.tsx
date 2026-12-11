@@ -127,24 +127,14 @@ export function TeconzContact() {
             </div>
           </div>
 
-          {/* Right Column: Interactive PaperPlane Letter inside Frosted Glass Container */}
+          {/* Right Column: Interactive PaperPlane Letter */}
           <div className="flex justify-center lg:col-span-6 lg:justify-end">
-            <div
-              className="w-full max-w-[500px] rounded-[34px] border border-white/85 p-5 backdrop-blur-2xl backdrop-saturate-150 sm:p-7"
-              style={{
-                background:
-                  "linear-gradient(145deg, rgba(255, 255, 255, 0.54) 0%, rgba(222, 236, 255, 0.4) 52%, rgba(255, 255, 255, 0.5) 100%)",
-                boxShadow:
-                  "inset 0 1.5px 2px rgba(255, 255, 255, 0.96), inset 0 -2px 10px rgba(59, 130, 246, 0.12), 0 28px 60px -24px rgba(16, 56, 142, 0.24), 0 6px 18px rgba(16, 56, 142, 0.08)",
-              }}
-            >
-              <div className="mx-auto w-full max-w-md">
-                <PaperPlane
-                  to="TECONZ"
-                  watermark={false}
-                  onSubmit={(d) => console.log("letter", d)}
-                />
-              </div>
+            <div className="w-full max-w-md">
+              <PaperPlane
+                to="TECONZ"
+                watermark={false}
+                onSubmit={(d) => console.log("letter", d)}
+              />
             </div>
           </div>
         </div>
