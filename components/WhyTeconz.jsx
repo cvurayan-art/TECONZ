@@ -30,7 +30,7 @@ function CountUp({ to, suffix = "" }) {
           if (current >= to) clearInterval(timer);
         }, 35);
       },
-      { threshold: 0.4 }
+      { threshold: 0.15 }
     );
 
     observer.observe(el);

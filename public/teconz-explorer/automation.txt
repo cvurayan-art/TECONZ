@@ -1,0 +1,16 @@
+TECONZ - Automate work Project Outline
+Service: Software & AI
+
+Give your team time back.
+Start with one repetitive handoff and turn it into a workflow your team can trust.
+
+1. Trace one recurring task
+   Follow a real example from trigger to completion. Write down who owns it, what information moves and where delays happen.
+
+2. Build the smallest useful flow
+   Connect one input to one destination. Add a human review step for uncertain or sensitive decisions.
+
+3. Pilot it with real exceptions
+   Test missing inputs, duplicate events and retries. Compare the manual effort before and after, then decide where to expand.
+
+Ready to start? Get in touch through the Contact page on the TECONZ website.

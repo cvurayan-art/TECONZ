@@ -62,35 +62,35 @@ export function TeconzAbout() {
         }}
       />
 
-      <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-5 pb-20 pt-48 sm:px-8 md:pt-36 lg:px-12">
+      <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:px-12 lg:pt-36">
         {/* Hero Split featuring animated BlueprintLogo */}
-        <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <section className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0049e1]">
               Inside TECONZ
             </p>
-            <h1 className="mt-4 text-[42px] font-bold leading-[1.02] tracking-[-0.045em] text-[#020c20] sm:text-[56px] lg:text-[64px]">
+            <h1 className="mt-3 text-[34px] font-bold leading-[1.03] tracking-[-0.045em] text-[#020c20] sm:mt-4 sm:text-[56px] lg:text-[64px]">
               From blueprint
               <br />
               <span className="text-[#0755ff]">to dimensional craft.</span>
             </h1>
-            <p className="mt-5 max-w-[530px] text-[17px] leading-[1.52] tracking-[-0.02em] text-[#414c60] sm:text-[18px]">
+            <p className="mt-4 max-w-[530px] text-[16px] leading-[1.54] tracking-[-0.02em] text-[#414c60] sm:mt-5 sm:text-[18px]">
               TECONZ is a digital product, growth, and AI studio focused on
               turning ambitious ideas into clear, resilient software—engineered
               from the wireframe up.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-5">
+            <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-5">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2.5 rounded-[12px] bg-[#0755ff] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-8px_rgba(7,85,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0047ed]"
+                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-[12px] bg-[#0755ff] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-8px_rgba(7,85,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0047ed] sm:min-h-0"
               >
                 <span>Work With Us</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </Link>
               <Link
                 href="/services"
-                className="border-b border-[#94a4b8] py-2 text-[15px] font-medium text-[#020c20] transition-colors hover:border-[#0755ff] hover:text-[#0755ff]"
+                className="inline-flex min-h-[44px] items-center border-b border-[#94a4b8] py-2 text-[15px] font-medium text-[#020c20] transition-colors hover:border-[#0755ff] hover:text-[#0755ff] sm:min-h-0"
               >
                 Explore Services
               </Link>
@@ -98,29 +98,19 @@ export function TeconzAbout() {
           </div>
 
           <div className="lg:col-span-6">
-            <div
-              className="rounded-[34px] border border-white/85 px-4 py-6 backdrop-blur-2xl backdrop-saturate-150 sm:px-6"
-              style={{
-                background:
-                  "linear-gradient(145deg, rgba(255, 255, 255, 0.56) 0%, rgba(222, 236, 255, 0.4) 55%, rgba(255, 255, 255, 0.5) 100%)",
-                boxShadow:
-                  "inset 0 1.5px 2px rgba(255, 255, 255, 0.96), inset 0 -2px 10px rgba(59, 130, 246, 0.1), 0 28px 60px -24px rgba(16, 56, 142, 0.24)",
-              }}
-            >
-              <BlueprintLogo />
-            </div>
+            <BlueprintLogo />
           </div>
         </section>
 
         {/* Metrics Glass Strip */}
         <section
           aria-label="Studio benchmarks"
-          className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-4"
+          className="mt-10 grid grid-cols-1 gap-3.5 min-[360px]:grid-cols-2 sm:mt-14 sm:gap-4 md:grid-cols-4"
         >
           {STUDIO_METRICS.map((m, idx) => (
             <div
               key={m.label}
-              className="teconz-about-tile rounded-[24px] border border-white/85 p-5 backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 hover:-translate-y-1"
+              className="teconz-about-tile rounded-[22px] border border-white/85 p-4 backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 hover:-translate-y-1 sm:rounded-[24px] sm:p-5"
               style={{
                 background:
                   "linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(226, 238, 255, 0.42) 100%)",
@@ -206,16 +196,16 @@ export function TeconzAbout() {
               </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <div className="flex w-full shrink-0 flex-wrap items-center gap-3 sm:w-auto">
               <Link
                 href="/work"
-                className="rounded-full border border-white/95 bg-white/80 px-5 py-3 text-[14px] font-semibold text-[#020c20] shadow-sm transition-colors hover:text-[#0755ff]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-white/95 bg-white/80 px-5 py-3 text-[14px] font-semibold text-[#020c20] shadow-sm transition-colors hover:text-[#0755ff] sm:min-h-0 sm:flex-initial"
               >
                 View Work
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0755ff] px-5 py-3 text-[14px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(7,85,255,0.45)] transition-colors hover:bg-[#0047ed]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#0755ff] px-5 py-3 text-[14px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(7,85,255,0.45)] transition-colors hover:bg-[#0047ed] sm:min-h-0 sm:flex-initial"
               >
                 <span>Send a Letter</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />

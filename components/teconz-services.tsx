@@ -13,7 +13,7 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react"
-import { Teconz3DShowcase } from "@/components/teconz-3d-showcase"
+import BlueprintLogo from "@/components/BlueprintLogo"
 import { TeconzFooter } from "@/components/teconz-footer"
 
 type ServicePillar = {
@@ -128,7 +128,7 @@ function ServiceLayerVisual({ kind }: { kind: ServicePillar["visual"] }) {
           }}
         />
         {/* Back layer */}
-        <div className="teconz-svc-layer-1 relative h-[138px] w-[230px] rounded-2xl border border-white/90 bg-white/75 p-3 shadow-[0_18px_36px_-18px_rgba(16,56,142,0.3)] backdrop-blur-md">
+        <div className="teconz-svc-layer-1 relative h-[138px] w-full max-w-[230px] rounded-2xl border border-white/90 bg-white/75 p-3 shadow-[0_18px_36px_-18px_rgba(16,56,142,0.3)] backdrop-blur-md">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#0755ff]/75" />
             <span className="h-2 w-2 rounded-full bg-[#60a5fa]/75" />
@@ -162,7 +162,7 @@ function ServiceLayerVisual({ kind }: { kind: ServicePillar["visual"] }) {
           aria-hidden="true"
           className="pointer-events-none absolute h-40 w-40 rounded-full bg-[#0755ff]/15 blur-2xl teconz-svc-pulse"
         />
-        <div className="teconz-svc-layer-1 relative flex w-[235px] flex-col gap-2.5 rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-[0_18px_36px_-18px_rgba(16,56,142,0.3)] backdrop-blur-md">
+        <div className="teconz-svc-layer-1 relative flex w-full max-w-[235px] flex-col gap-2.5 rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-[0_18px_36px_-18px_rgba(16,56,142,0.3)] backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0049e1]">
               Launch Pulse
@@ -195,21 +195,21 @@ function ServiceLayerVisual({ kind }: { kind: ServicePillar["visual"] }) {
   return (
     <div className="teconz-svc-stage group/vis relative flex h-[230px] w-full items-center justify-center overflow-hidden rounded-[22px] border border-white/85 bg-[#eef5ff]/70 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)]">
       {/* Stacked 3D Neural Layers matching Hero CPU motion */}
-      <div className="relative flex flex-col items-center">
-        <div className="teconz-svc-layer-3 z-30 flex w-[205px] items-center justify-between rounded-xl border border-white/95 bg-white/80 px-3.5 py-2.5 shadow-[0_14px_26px_-14px_rgba(7,85,255,0.35)] backdrop-blur-xl">
+      <div className="relative flex w-full flex-col items-center">
+        <div className="teconz-svc-layer-3 z-30 flex w-[88%] max-w-[205px] items-center justify-between rounded-xl border border-white/95 bg-white/80 px-3.5 py-2.5 shadow-[0_14px_26px_-14px_rgba(7,85,255,0.35)] backdrop-blur-xl">
           <span className="flex items-center gap-2 text-[12px] font-semibold text-[#020c20]">
             <Bot className="h-4 w-4 text-[#0755ff]" />
             Agent Layer
           </span>
           <span className="h-2 w-2 rounded-full bg-[#0755ff] teconz-svc-pulse" />
         </div>
-        <div className="teconz-svc-layer-2 z-20 -mt-2 flex w-[220px] items-center justify-between rounded-xl border border-white/85 bg-[#dce9fa]/90 px-3.5 py-2.5 shadow-[0_14px_26px_-14px_rgba(16,56,142,0.28)] backdrop-blur-md">
+        <div className="teconz-svc-layer-2 z-20 -mt-2 flex w-[94%] max-w-[220px] items-center justify-between rounded-xl border border-white/85 bg-[#dce9fa]/90 px-3.5 py-2.5 shadow-[0_14px_26px_-14px_rgba(16,56,142,0.28)] backdrop-blur-md">
           <span className="text-[11.5px] font-medium text-[#020c20]">
             Vector Retrieval &amp; Tools
           </span>
           <span className="font-mono text-[10px] text-[#0049e1]">96.4%</span>
         </div>
-        <div className="teconz-svc-layer-1 z-10 -mt-2 flex w-[235px] items-center justify-between rounded-xl border border-white/80 bg-[#0755ff]/10 px-3.5 py-2.5 shadow-[0_16px_28px_-16px_rgba(16,56,142,0.22)]">
+        <div className="teconz-svc-layer-1 z-10 -mt-2 flex w-full max-w-[235px] items-center justify-between rounded-xl border border-white/80 bg-[#0755ff]/10 px-3.5 py-2.5 shadow-[0_16px_28px_-16px_rgba(16,56,142,0.22)]">
           <span className="font-mono text-[11px] font-medium text-[#414c60]">
             Telemetry · APIs · Cloud
           </span>
@@ -248,47 +248,47 @@ export function TeconzServices() {
         }}
       />
 
-      <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-5 pb-20 pt-48 sm:px-8 md:pt-36 lg:px-12">
+      <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:px-12 lg:pt-36">
         {/* Hero Split */}
-        <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <section className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0049e1]">
               Capabilities &amp; Architecture
             </p>
-            <h1 className="mt-4 text-[42px] font-bold leading-[1.02] tracking-[-0.045em] text-[#020c20] sm:text-[56px] lg:text-[64px]">
+            <h1 className="mt-3 text-[34px] font-bold leading-[1.03] tracking-[-0.045em] text-[#020c20] sm:mt-4 sm:text-[56px] lg:text-[64px]">
               Systems crafted
               <br />
               <span className="text-[#0755ff]">to scale every move.</span>
             </h1>
-            <p className="mt-5 max-w-[540px] text-[17px] leading-[1.52] tracking-[-0.02em] text-[#414c60] sm:text-[18px]">
+            <p className="mt-4 max-w-[540px] text-[16px] leading-[1.54] tracking-[-0.02em] text-[#414c60] sm:mt-5 sm:text-[18px]">
               We combine clean frontend craft, conversion-driven creative, and
               production AI engineering into integrated systems built for speed.
             </p>
 
             {/* Quick Pillar Jump Pills */}
-            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2 sm:mt-7 sm:gap-2.5">
               {SERVICE_PILLARS.map((pillar) => (
                 <a
                   key={pillar.id}
                   href={`#${pillar.id}`}
-                  className="rounded-full border border-white/90 bg-white/55 px-4 py-2 text-[13.5px] font-medium text-[#020c20] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_10px_24px_-14px_rgba(16,56,142,0.24)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/85 hover:text-[#0755ff]"
+                  className="inline-flex min-h-[40px] items-center rounded-full border border-white/90 bg-white/55 px-4 py-2 text-[13.5px] font-medium text-[#020c20] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_10px_24px_-14px_rgba(16,56,142,0.24)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/85 hover:text-[#0755ff] sm:min-h-0"
                 >
                   {pillar.badge.split("·")[1]?.trim()}
                 </a>
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-5">
+            <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-5">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2.5 rounded-[12px] bg-[#0755ff] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-8px_rgba(7,85,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0047ed]"
+                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-[12px] bg-[#0755ff] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-8px_rgba(7,85,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0047ed] sm:min-h-0"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </Link>
               <Link
                 href="/work"
-                className="border-b border-[#94a4b8] py-2 text-[15px] font-medium text-[#020c20] transition-colors hover:border-[#0755ff] hover:text-[#0755ff]"
+                className="inline-flex min-h-[44px] items-center border-b border-[#94a4b8] py-2 text-[15px] font-medium text-[#020c20] transition-colors hover:border-[#0755ff] hover:text-[#0755ff] sm:min-h-0"
               >
                 Explore Case Folders
               </Link>
@@ -296,17 +296,7 @@ export function TeconzServices() {
           </div>
 
           <div className="lg:col-span-5">
-            <div
-              className="rounded-[34px] border border-white/85 p-3 backdrop-blur-2xl backdrop-saturate-150"
-              style={{
-                background:
-                  "linear-gradient(145deg, rgba(255, 255, 255, 0.52) 0%, rgba(220, 236, 255, 0.36) 100%)",
-                boxShadow:
-                  "inset 0 1.5px 2px rgba(255, 255, 255, 0.96), 0 28px 58px -26px rgba(16, 56, 142, 0.25)",
-              }}
-            >
-              <Teconz3DShowcase />
-            </div>
+            <BlueprintLogo />
           </div>
         </section>
 
@@ -321,7 +311,7 @@ export function TeconzServices() {
               <article
                 key={pillar.id}
                 id={pillar.id}
-                className="scroll-mt-32 rounded-[32px] border border-white/85 p-6 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 sm:p-8 lg:p-10"
+                className="scroll-mt-28 rounded-[26px] border border-white/85 p-5 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 sm:scroll-mt-32 sm:rounded-[32px] sm:p-8 lg:p-10"
                 style={{
                   background:
                     "linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(224, 238, 255, 0.44) 55%, rgba(255, 255, 255, 0.56) 100%)",
@@ -336,7 +326,7 @@ export function TeconzServices() {
                       <span>{pillar.badge}</span>
                     </div>
 
-                    <h2 className="mt-4 text-[28px] font-bold leading-[1.1] tracking-[-0.035em] text-[#020c20] sm:text-[34px]">
+                    <h2 className="mt-4 text-[24px] font-bold leading-[1.12] tracking-[-0.035em] text-[#020c20] sm:text-[34px]">
                       {pillar.title}
                     </h2>
                     <p className="mt-2 text-[15.5px] font-medium text-[#0755ff]">
@@ -377,7 +367,7 @@ export function TeconzServices() {
                       ))}
                       <Link
                         href="/contact"
-                        className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#0755ff] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_20px_-8px_rgba(7,85,255,0.45)] transition-colors hover:bg-[#0047ed]"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0755ff] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_20px_-8px_rgba(7,85,255,0.45)] transition-colors hover:bg-[#0047ed] sm:ml-auto sm:min-h-0 sm:w-auto"
                       >
                         <span>Discuss Scope</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />

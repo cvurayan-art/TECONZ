@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { TeconzFooter } from "@/components/teconz-footer";
 import plans from "./projectPlans.json";
 import "./ContactSection.css";
 
@@ -12,7 +12,6 @@ const iconPaths: Record<string, string> = {
   automation: "M5 5h5v5H5z M14 14h5v5h-5z M7 10v5h7",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
 };
-const footerLinks = ["Services", "Work", "About", "Contact"] as const;
 
 function Icon({ name }: { name: string }) {
   return (
@@ -112,28 +111,12 @@ export default function ContactSection() {
                     </details>
                   ))}
                 </div>
-                <div className="px-actions">
-                  <a className="px-download" href={`/teconz-explorer/${plan.id}.txt`} download={`Teconz-${plan.id}-outline.txt`}>
-                    <Icon name="download" />Download outline
-                  </a>
-                  <span>Text file · 3 steps</span>
-                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
-      <footer className="tz-footer">
-        <div className="tz-footer-inner">
-          <Link className="tz-footer-brand" href="/" aria-label="Teconz home">
-            <Image src="/teconz-contact/teconz-mark.svg" width={36} height={25} alt="" unoptimized />TECONZ
-          </Link>
-          <nav aria-label="Footer navigation">
-            {footerLinks.map(link => <a key={link} href={`#${link.toLowerCase()}`}>{link}</a>)}
-          </nav>
-          <small>© 2026 Teconz</small>
-        </div>
-      </footer>
+      <TeconzFooter />
     </>
   );
 }

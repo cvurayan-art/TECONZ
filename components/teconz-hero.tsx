@@ -34,7 +34,7 @@ export function TeconzHero() {
               <span className="teconz-heading-blue">Built by Teconz.</span>
             </h1>
             <p className="teconz-description">
-              Websites, marketing and AI solutions
+              Websites, marketing and AI solutions{" "}
               <br />
               built to move your business forward.
             </p>
@@ -69,36 +69,36 @@ export function TeconzHero() {
                   height={941}
                   decoding="async"
                 />
-                <div className="teconz-layer teconz-layer--housing">
-                  <img
-                    className="teconz-layer-img"
-                    src="/teconz-layer-housing.png"
-                    alt=""
-                    width={1672}
-                    height={941}
-                    decoding="async"
-                  />
-                  <div className="teconz-layer teconz-layer--die">
-                    <img
-                      className="teconz-layer-img"
-                      src="/teconz-layer-die.png"
-                      alt=""
-                      width={1672}
-                      height={941}
-                      decoding="async"
-                    />
-                    <div className="teconz-layer teconz-layer--glass">
-                      <img
-                        className="teconz-layer-img"
-                        src="/teconz-layer-glass.png"
-                        alt=""
-                        width={1672}
-                        height={941}
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                </div>
+              </div>
+              <div className="teconz-layer teconz-layer--housing">
+                <img
+                  className="teconz-layer-img"
+                  src="/teconz-layer-housing.png"
+                  alt=""
+                  width={1672}
+                  height={941}
+                  decoding="async"
+                />
+              </div>
+              <div className="teconz-layer teconz-layer--die">
+                <img
+                  className="teconz-layer-img"
+                  src="/teconz-layer-die.png"
+                  alt=""
+                  width={1672}
+                  height={941}
+                  decoding="async"
+                />
+              </div>
+              <div className="teconz-layer teconz-layer--glass">
+                <img
+                  className="teconz-layer-img"
+                  src="/teconz-layer-glass.png"
+                  alt=""
+                  width={1672}
+                  height={941}
+                  decoding="async"
+                />
               </div>
             </div>
           </div>

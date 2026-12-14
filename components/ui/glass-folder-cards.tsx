@@ -79,6 +79,16 @@ export type GlassFolderProps = {
   seed?: number
   /** Your own picture for the back panel, instead of generated art. */
   image?: string
+  /** CSS object-position for the back panel image. */
+  imagePosition?: string
+  /** Custom inline CSS styles applied directly to the full-size rear folder panel. */
+  backStyle?: React.CSSProperties
+  /** Custom CSS background gradient for the frosted front panel tint. */
+  frontTint?: string
+  /** Custom title ink color on the front panel. */
+  inkColor?: string
+  /** Custom secondary meta ink color on the front panel. */
+  inkSoftColor?: string
   /** The folder's contents. Read once; after that the folder owns the list. */
   files?: FolderFile[]
   /** `add` drops new files in, `more` opens a menu, `none` hides the key. */
@@ -535,6 +545,11 @@ export default function GlassFolder({
   art = "aurora",
   seed = 3,
   image,
+  imagePosition,
+  backStyle,
+  frontTint,
+  inkColor,
+  inkSoftColor,
   files: initialFiles = SAMPLE_FILES,
   action = "add",
   onAdd,
@@ -589,18 +604,21 @@ export default function GlassFolder({
       return
     }
     let t = 0
+    const fallback = window.setTimeout(() => setEntered(true), 1600 + appearDelay)
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
         io.disconnect()
+        window.clearTimeout(fallback)
         t = window.setTimeout(() => setEntered(true), appearDelay)
       },
-      { threshold: 0.25 },
+      { threshold: 0.08 },
     )
     io.observe(el)
     return () => {
       io.disconnect()
       window.clearTimeout(t)
+      window.clearTimeout(fallback)
     }
   }, [appear, appearDelay])
 
@@ -658,7 +676,7 @@ export default function GlassFolder({
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node
       if (menuOpen && !menuRef.current?.contains(t) && !keyRef.current?.contains(t)) setMenuOpen(false)
-      if (open && !menuOpen && !rootRef.current?.contains(t)) setOpen(false)
+      if (open && !menuOpen && !rootRef.current?.contains(t) && !(t instanceof Element && t.closest("[data-gf-keep-open]"))) setOpen(false)
     }
     document.addEventListener("keydown", onKey)
     document.addEventListener("pointerdown", onDown)
@@ -718,7 +736,13 @@ export default function GlassFolder({
       data-open={open || undefined}
       data-entered={entered || undefined}
       data-place={labelPlacement}
-      style={{ width, height: (H + HEADROOM) * k, ...style }}
+      style={{
+        width,
+        height: (H + HEADROOM) * k,
+        ...(inkColor ? ({ "--gf-ink": inkColor } as React.CSSProperties) : {}),
+        ...(inkSoftColor ? ({ "--gf-ink-soft": inkSoftColor } as React.CSSProperties) : {}),
+        ...style,
+      }}
     >
       <style>{GF_CSS}</style>
       <div className="gf-stage" style={{ transform: "translateY(" + HEADROOM * k + "px) scale(" + k + ")" }}>
@@ -726,10 +750,18 @@ export default function GlassFolder({
           <div className="gf-shadow" aria-hidden="true" />
 
           {/* back panel and its artwork */}
-          <div className="gf-back" style={{ clipPath: "path('" + BACK_PATH + "')" }} aria-hidden="true">
+          <div className="gf-back" style={{ clipPath: "path('" + BACK_PATH + "')", ...backStyle }} aria-hidden="true">
             {image ? (
-              <img className="gf-art" src={image} alt="" width={W + 24} height={H + 24} draggable={false} />
-            ) : art !== "none" ? (
+              <img
+                className="gf-art"
+                src={image}
+                alt=""
+                width={W + 24}
+                height={H + 24}
+                style={imagePosition ? { objectPosition: imagePosition } : undefined}
+                draggable={false}
+              />
+            ) : art !== "none" && !backStyle?.backgroundImage ? (
               <ArtCanvas className="gf-art" art={art} seed={seed} w={W + 24} h={H + 24} density={density} priority={0} />
             ) : null}
             <div className="gf-back-sheen" />
@@ -744,7 +776,7 @@ export default function GlassFolder({
             className={"gf-front" + (bump ? " gf-front--bump" : "")}
             style={{ clipPath: "path('" + FRONT_PATH + "')" }}
           >
-            <div className="gf-tint" aria-hidden="true" />
+            <div className="gf-tint" style={frontTint ? { background: frontTint } : undefined} aria-hidden="true" />
             <div className="gf-spec" aria-hidden="true" />
             <svg className="gf-rim gf-front-rim" viewBox={"0 0 " + W + " " + FRONT_H} aria-hidden="true">
               <defs>
@@ -785,7 +817,7 @@ export default function GlassFolder({
                 <>
                   {picture ? (
                     file.image ? (
-                      <img className="gf-sheet-art" src={file.image} alt="" width={SHEET_W} height={SHEET_H} draggable={false} />
+                      <img className="gf-sheet-art" src={file.image} alt="" width={SHEET_W} height={SHEET_H} loading="lazy" decoding="async" draggable={false} />
                     ) : (
                       <ArtCanvas
                         className="gf-sheet-art"
@@ -826,7 +858,13 @@ export default function GlassFolder({
               return (
                 <div key={id} role="listitem" className="gf-sheet-slot">
                   {file.href ? (
-                    <a {...common} href={file.href} onClick={() => onFileSelect?.(file, start + v)}>
+                    <a
+                      {...common}
+                      href={file.href}
+                      target={file.href.startsWith("http") ? "_blank" : undefined}
+                      rel={file.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      onClick={() => onFileSelect?.(file, start + v)}
+                    >
                       {inner}
                     </a>
                   ) : (
@@ -922,7 +960,10 @@ const GF_CSS = `
   isolation: isolate;
 }
 .gf-root[data-tone="dark"] { --gf-ink: #f5f5f7; --gf-ink-soft: rgba(245, 245, 247, .58); }
-.gf-root:hover, .gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
+.gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
+@media (hover: hover) {
+  .gf-root:hover { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
+}
 .gf-root[data-open] { --gf-hinge: -24deg; --gf-lift: -96px; --gf-spread: 40px; --gf-fan: 5deg; --gf-stack: 30px; }
 
 .gf-stage {
@@ -1050,6 +1091,7 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
   height: 184px;
   max-width: none;
   object-fit: cover;
+  object-position: top;
   transition: opacity .9s var(--gf-ease), filter .9s var(--gf-ease);
 }
 canvas.gf-sheet-art { opacity: 0; filter: blur(10px); }
@@ -1314,6 +1356,14 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-root[data-entered] .gf-sheet { transition-delay: calc(var(--gf-depth) * 40ms), 0s, calc(.18s + var(--gf-depth) * 90ms), calc(.18s + var(--gf-depth) * 90ms); }
 .gf-root[data-entered] .gf-front { transition-delay: 0s, .42s, .42s; }
 .gf-key { transition: transform .35s var(--gf-spring), box-shadow .35s var(--gf-ease), opacity .6s var(--gf-ease) .7s, scale .7s var(--gf-spring) .7s; }
+
+@media (pointer: coarse) {
+  .gf-menu-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .gf-root *, .gf-root *::before, .gf-root *::after {

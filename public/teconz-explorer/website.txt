@@ -1,0 +1,16 @@
+TECONZ - Build a website Project Outline
+Service: Web & Commerce
+
+From first click to launch.
+Give visitors a clear path from discovering your business to taking action.
+
+1. Map the visitor journey
+   Choose the one action that matters most: a purchase, a booking or an enquiry. Sketch the shortest path from your homepage to that action.
+
+2. Prototype the key screens
+   Design the homepage and one key decision page. Test the main call to action on a phone before building the rest.
+
+3. Launch with measurement
+   Check forms, checkout and page speed. Set up conversion tracking and use the first visits to spot where people get stuck.
+
+Ready to start? Get in touch through the Contact page on the TECONZ website.

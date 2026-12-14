@@ -789,6 +789,22 @@ export function PaperPlane({
 .${sc2} .pp-again:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .${sc2} .pp-wm{background:rgba(242,247,255,.78);color:#020c20;border-color:rgba(7,85,255,.14)}
 .dark .${sc2} .pp-wm,.${sc2}.dark .${sc2} .pp-wm{background:rgba(2,12,32,.68);color:#f2f7ff;border-color:rgba(147,197,253,.18)}
+@media (max-width:640px){
+  .${sc2} .pp-msg{font-size:16px}
+  .${sc2} .pp-in{font-size:16px;height:44px}
+  .${sc2} .pp-again{min-height:44px;display:inline-flex;align-items:center}
+}
+@media (max-width:440px){
+  .${sc2} .pp-slot{aspect-ratio:auto;min-height:490px}
+  .${sc2} .pp-paper{position:relative;min-height:490px;padding:22px 18px 18px;background-position:0 101px}
+  .${sc2} .pp-dear{margin-top:46px!important}
+  .${sc2} .pp-msg{min-height:150px}
+  .${sc2} .pp-row{flex-direction:column;gap:4px;margin-top:8px}
+  .${sc2} .pp-foot{flex-wrap:wrap;gap:10px;margin-top:14px}
+  .${sc2} .pp-err{width:100%;font-size:13px;line-height:1.4}
+  .${sc2} .pp-send{width:100%;justify-content:center;height:46px}
+  .${sc2} .pp-sent{position:relative;min-height:380px;padding:28px 20px}
+}
 `;
 
   return (

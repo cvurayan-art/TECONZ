@@ -382,15 +382,92 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .section {
-    padding: 64px 0;
+    padding: 60px 0;
+  }
+  .wrap {
+    padding: 0 20px;
   }
   .bento {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .card {
+    min-height: 178px;
+    padding: 20px;
+    padding-top: 76px;
+    border-radius: 20px;
+  }
+  .card h3 {
+    font-size: 19px;
+    line-height: 1.15;
+  }
+  .card p {
+    font-size: 14px;
+    line-height: 1.45;
   }
   .big {
     grid-column: span 2;
-    grid-row: span 1;
-    min-height: 260px;
+    grid-row: auto;
+    min-height: 215px;
+    padding: 24px 22px;
+  }
+  .big h3 {
+    font-size: clamp(24px, 6.5vw, 30px);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .big p {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .num {
+    font-size: clamp(36px, 9.5vw, 46px);
+  }
+  .bars {
+    top: 18px;
+    right: 18px;
+    height: 44px;
+    gap: 5px;
+  }
+  .bars i {
+    width: 9px;
+  }
+  .bars i:nth-child(1) { height: 16px; }
+  .bars i:nth-child(2) { height: 24px; }
+  .bars i:nth-child(3) { height: 34px; }
+  .bars i:nth-child(4) { height: 44px; }
+  .aiPulse {
+    top: 18px;
+    right: 18px;
+  }
+  .spark {
+    top: 22px;
+    right: 20px;
+  }
+  .cycles {
+    top: 22px;
+    right: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .bento {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .big {
+    grid-column: span 1;
+    min-height: 190px;
+  }
+  .card {
+    min-height: 146px;
+    padding: 18px;
+    padding-top: 56px;
   }
 }
 

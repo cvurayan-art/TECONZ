@@ -123,13 +123,17 @@
 @media (max-width: 1000px) {
   .layout { width: 88%; }
 }
-@media (max-width: 740px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
-  .art { width: 92%; margin-inline: auto; aspect-ratio: 2.1; }
-  .art img { position: absolute; left: 19%; width: 62%; }
-  .art::before { inset: -5% 0; }
-  .copy h2 { font-size: clamp(2.8rem, 9vw, 4.4rem); }
+@media (max-width: 860px) {
+  .studio { padding-block: 60px; }
+  .layout { width: 100%; padding-inline: 20px; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .art { width: 100%; max-width: 380px; margin-inline: auto; aspect-ratio: 1.42; }
+  .art img { position: relative; left: 0; width: 86%; margin-inline: auto; }
+  .art::before { inset: -4% 0; }
+  .copy h2 { font-size: clamp(2.1rem, 8.8vw, 3.3rem); line-height: 1.03; letter-spacing: -.05em; }
+  .intro { font-size: 1rem; line-height: 1.6; }
+  .row summary { min-height: 52px; font-size: 1.02rem; }
+  .row p { margin-right: 0.5rem; font-size: 0.96rem; }
 }
-@media (max-width: 700px) {
-  .layout { width: calc(100% - 40px); }
+@media (max-width: 360px) {
+  .layout { padding-inline: 16px; }
 }

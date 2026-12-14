@@ -63,19 +63,19 @@ export function TeconzContact() {
       />
 
       {/* Two-Column Contact Section: Left intro + details, Right PaperPlane letter inside glass card */}
-      <main className="relative z-10 mx-auto flex flex-1 w-full max-w-[1320px] items-center px-5 pb-16 pt-48 sm:px-8 md:pt-36 lg:px-12">
-        <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <main className="relative z-10 mx-auto flex flex-1 w-full max-w-[1320px] items-center px-4 pb-14 pt-28 sm:px-8 sm:pb-16 sm:pt-32 lg:px-12 lg:pt-36">
+        <div className="grid w-full grid-cols-1 items-center gap-9 sm:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: TECONZ Contact Copy & Direct Details */}
           <div className="lg:col-span-6">
             <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0049e1]">
               Start a Conversation
             </p>
-            <h1 className="mt-4 text-[42px] font-bold leading-[1.02] tracking-[-0.045em] text-[#020c20] sm:text-[54px] lg:text-[62px]">
+            <h1 className="mt-3 text-[34px] font-bold leading-[1.03] tracking-[-0.045em] text-[#020c20] sm:mt-4 sm:text-[54px] lg:text-[62px]">
               Tell us what
               <br />
               <span className="text-[#0755ff]">we can build.</span>
             </h1>
-            <p className="mt-5 max-w-[500px] text-[17px] leading-[1.52] tracking-[-0.02em] text-[#414c60] sm:text-[18px]">
+            <p className="mt-4 max-w-[500px] text-[16px] leading-[1.54] tracking-[-0.02em] text-[#414c60] sm:mt-5 sm:text-[18px]">
               Whether you need a high-converting website, a product launch
               engine, or custom AI software, send us a quick note and we&apos;ll
               reply within one business day.

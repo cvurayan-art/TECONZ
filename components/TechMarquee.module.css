@@ -53,6 +53,16 @@
   }
 }
 
+@media (max-width: 640px) {
+  .marquee {
+    padding: 16px 0;
+  }
+  .item {
+    padding-right: 36px;
+    font-size: 17px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track {
     animation: none;
