@@ -63,7 +63,7 @@ export function TeconzContact() {
       />
 
       {/* Two-Column Contact Section: Left intro + details, Right PaperPlane letter inside glass card */}
-      <main className="relative z-10 mx-auto flex flex-1 w-full max-w-[1320px] items-center px-4 pb-14 pt-28 sm:px-8 sm:pb-16 sm:pt-32 lg:px-12 lg:pt-36">
+      <main className="relative z-10 mx-auto flex flex-1 w-full max-w-[1320px] items-center px-4 pb-14 pt-24 sm:px-8 sm:pb-16 sm:pt-28 lg:px-12 lg:pt-36">
         <div className="grid w-full grid-cols-1 items-center gap-9 sm:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: TECONZ Contact Copy & Direct Details */}
           <div className="lg:col-span-6">

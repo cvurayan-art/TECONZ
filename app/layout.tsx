@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TECONZ — Your next big move",
+  title: "TECONZ",
   description:
     "Websites, marketing and AI solutions built to move your business forward.",
 };

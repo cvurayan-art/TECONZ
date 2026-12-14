@@ -26,13 +26,51 @@ type LiveProjectCard = {
   badgeText: string
 }
 
+type CampaignStrategyCard = {
+  id: string
+  title: string
+  category: string
+  image: string
+  imageWidth: number
+  imageHeight: number
+  alt: string
+  caption: string
+  summary: string
+  detailTitle: string
+  detail: string
+  test: string
+  frameGradient: string
+}
+
+type UiuxScreen = {
+  label: string
+  image: string
+  imageWidth: number
+  imageHeight: number
+  viewport?: [number, number, number, number]
+  alt: string
+}
+
+type UiuxProject = {
+  id: string
+  title: string
+  category: string
+  summary: string
+  detailTitle: string
+  detail: string
+  notes: string
+  disclosure: string
+  frameGradient: string
+  screens: UiuxScreen[]
+}
+
 type WorkProject = {
   id: string
   category: Exclude<WorkCategory, "All">
   label: string
   meta?: string
   tone: "light" | "dark"
-  art: "aurora" | "glacier" | ArtRecipe
+  art: "aurora" | "glacier" | "none" | ArtRecipe
   seed: number
   image?: string
   imagePosition?: string
@@ -44,6 +82,8 @@ type WorkProject = {
   labelPlacement: "bottom-left" | "top-left" | "top-right"
   files: FolderFile[]
   liveProjects?: LiveProjectCard[]
+  campaignProjects?: CampaignStrategyCard[]
+  uiuxProjects?: UiuxProject[]
   summary: string
 }
 
@@ -221,33 +261,176 @@ const WORK_PROJECTS: WorkProject[] = [
   {
     id: "marketing-creative",
     category: "Marketing & Creative",
-    label: "Launch Campaigns",
+    label: "Performance Marketing",
     tone: "light",
-    art: "aurora",
+    art: "none",
     seed: 5,
     action: "more",
     labelPlacement: "top-left",
-    summary: "Full-funnel product launches, interactive motion assets, and conversion-focused brand storytelling.",
+    summary: "Paid social campaigns, creative testing and seasonal promotions for e-commerce brands.",
     files: [
-      { name: "Hero Key Visuals", meta: "4K · 16 renders", art: "aurora" },
-      { name: "Paid Social System", meta: "24 variants", art: TECONZ_SKY_STREAK },
-      { name: "Go-To-Market Brief.pdf", meta: "PDF · 2.1 MB" },
+      {
+        name: "LiftAXO",
+        meta: "Meta Ads · Creative analysis",
+        image: "/images/portfolio/performance-marketing/liftaxo.webp",
+      },
+      {
+        name: "VoltaBeam",
+        meta: "Meta Ads · Creative test plan",
+        image: "/images/portfolio/performance-marketing/voltabeam.webp",
+      },
+      {
+        name: "Present Panic",
+        meta: "Meta Ads · Seasonal campaign",
+        image: "/images/portfolio/performance-marketing/present-panic.webp",
+      },
+    ],
+    campaignProjects: [
+      {
+        id: "pm-liftaxo",
+        title: "LiftAXO",
+        category: "Meta Ads · Creative analysis",
+        image: "/images/portfolio/performance-marketing/liftaxo.webp",
+        imageWidth: 976,
+        imageHeight: 1220,
+        alt: "LiftAXO static ad concept showing a phone on the gym floor and a magnetic bag on a rack.",
+        caption: "Static ad concept",
+        summary:
+          "The gym demo had a lower click-through rate than a first-person ad, yet earned more per pound spent.",
+        detailTitle: "Which ad earned more per pound spent?",
+        detail:
+          "For 1–31 October 2026, the LiftAXO portfolio reports 4.71× purchase ROAS for the gym demo and 1.25× for the first-person ad (POV 1). These figures apply to those two Meta ads only. The static concept shown here is a separate creative.",
+        test: "Retest both ads with the same audience, budget and offer before moving more spend to the gym demo.",
+        frameGradient: "linear-gradient(140deg, #e9f5ff, #d6e5f9)",
+      },
+      {
+        id: "pm-voltabeam",
+        title: "VoltaBeam",
+        category: "Meta Ads · Creative test plan",
+        image: "/images/portfolio/performance-marketing/voltabeam.webp",
+        imageWidth: 1020,
+        imageHeight: 1020,
+        alt: "VoltaBeam ad showing a magnetic work light illuminating a car engine from under the bonnet.",
+        caption: "Automotive ad creative",
+        summary:
+          "A proposed test compares two uses for a hands-free work light, from home maintenance to roadside repairs.",
+        detailTitle: "Routine maintenance or a roadside repair?",
+        detail:
+          "The ad shows the light attached to the car so a driver can see the engine and use both hands for tools. The same benefit could matter during a breakdown.",
+        test: "Compare a driveway maintenance ad with a roadside repair ad. Keep the UK audience, offer and product page the same, then compare cost per purchase.",
+        frameGradient: "linear-gradient(140deg, #ebf3fa, #d6e1f1)",
+      },
+      {
+        id: "pm-present-panic",
+        title: "Present Panic",
+        category: "Meta Ads · Seasonal campaign",
+        image: "/images/portfolio/performance-marketing/present-panic.webp",
+        imageWidth: 976,
+        imageHeight: 1220,
+        alt: "Present Panic Christmas creative showing a shopper browsing gifts on a laptop.",
+        caption: "Christmas campaign creative",
+        summary:
+          "A Christmas campaign for UK gift shoppers, with a proposed quiz to narrow the choice to five to ten gifts.",
+        detailTitle: "Does a shorter gift list help shoppers choose?",
+        detail:
+          "The Christmas campaign focused on shoppers who know their budget but need help choosing a present. A Gift Finder could suggest five to ten ideas based on the recipient, their interests and the shopper’s budget.",
+        test: "Split traffic from the same ad between the Gift Finder and a standard collection. Keep products and prices consistent. Compare orders per 100 visitors and revenue per visitor.",
+        frameGradient: "linear-gradient(140deg, #e8f9ff, #cde7fa)",
+      },
     ],
   },
   {
     id: "fintech-platform",
     category: "Web & Commerce",
-    label: "Fintech Portal",
+    label: "UI/UX & App Design",
     tone: "light",
-    art: "glacier",
+    art: "none",
     seed: 19,
     action: "more",
     labelPlacement: "bottom-left",
-    summary: "Real-time treasury dashboards, onboarding flows, and multi-currency settlement interfaces.",
+    summary: "Mobile banking and trading concepts, plus an interactive project planner.",
     files: [
-      { name: "Treasury Workspace", meta: "React · Live grid", art: TECONZ_COBALT_STREAK },
-      { name: "KYC Onboarding", meta: "14 flows", art: "glacier" },
-      { name: "Security Audit.pdf", meta: "PDF · 880 KB" },
+      { name: "Wise Business", meta: "Banking · Independent UI concept", image: "/images/portfolio/ui-ux-app-design/wise-calculator-comparison.webp" },
+      { name: "Binance", meta: "Trading · Independent UI concept", image: "/images/portfolio/ui-ux-app-design/binance-ui-concept.webp" },
+      { name: "TECONZ Project Explorer", meta: "Web design · Interactive planner", image: "/images/portfolio/ui-ux-app-design/teconz-explorer-desktop.webp" },
+    ],
+    uiuxProjects: [
+      {
+        id: "uiux-wise-study",
+        title: "Wise Business",
+        category: "Banking · Independent UI concept",
+        summary: "A mobile calculator puts the exchange rate, transfer fee and expected arrival in one view.",
+        detailTitle: "What will the recipient get?",
+        detail: "The two amount fields sit together so the sender can compare pounds and rand. The fee and delivery estimate appear just above the final action.",
+        notes: "Switch between the design and the browser build to compare the chart labels, vertical spacing and bottom navigation.",
+        disclosure: "Independent interface study. No affiliation with Wise. All values are illustrative.",
+        frameGradient: "linear-gradient(145deg, #eaf0f9, #c6dcf7)",
+        screens: [
+          {
+            label: "Design",
+            image: "/images/portfolio/ui-ux-app-design/wise-calculator-comparison.webp",
+            imageWidth: 833,
+            imageHeight: 806,
+            viewport: [490, 44, 315, 684],
+            alt: "Wise Business design study showing a GBP to ZAR transfer calculator with a rate chart, fee and arrival estimate.",
+          },
+          {
+            label: "Browser build",
+            image: "/images/portfolio/ui-ux-app-design/wise-calculator-comparison.webp",
+            imageWidth: 833,
+            imageHeight: 806,
+            viewport: [52, 49, 351, 749],
+            alt: "Local browser implementation of the transfer calculator with a fixed bottom navigation bar.",
+          },
+        ],
+      },
+      {
+        id: "uiux-binance-study",
+        title: "Binance",
+        category: "Trading · Independent UI concept",
+        summary: "A dark mobile dashboard separates the balance, market activity and shortcuts into distinct sections.",
+        detailTitle: "How do you scan a busy dashboard?",
+        detail: "The summary takes the top spot. A two-column grid then groups market movement, card features and payment shortcuts so each section has a clear focus.",
+        notes: "Yellow marks the selected navigation item and the primary action. Short labels and a small chart keep the market card compact.",
+        disclosure: "Independent interface study. No affiliation with Binance. All values are illustrative.",
+        frameGradient: "linear-gradient(150deg, #e3edf8, #afc3db)",
+        screens: [
+          {
+            label: "Dashboard",
+            image: "/images/portfolio/ui-ux-app-design/binance-ui-concept.webp",
+            imageWidth: 442,
+            imageHeight: 903,
+            alt: "Binance interface study with a dark dashboard, market chart, action tiles and bottom navigation.",
+          },
+        ],
+      },
+      {
+        id: "uiux-teconz-planner",
+        title: "TECONZ Project Explorer",
+        category: "Web design · Interactive planner",
+        summary: "Visitors choose a goal, explore a three-step plan and download the outline for their team.",
+        detailTitle: "Where should a new project start?",
+        detail: "The planner starts with three goals. Visitors can choose to build a website, grow sales or automate work. Each choice opens a different outline with expandable steps.",
+        notes: "On a phone, the introduction sits above the planner. On desktop, they sit side by side. Both layouts keep the download action next to the steps.",
+        disclosure: "TECONZ in-house project. Screens captured from the component running locally.",
+        frameGradient: "linear-gradient(140deg, #eafaff, #badbff)",
+        screens: [
+          {
+            label: "Mobile",
+            image: "/images/portfolio/ui-ux-app-design/teconz-explorer-planner.webp",
+            imageWidth: 780,
+            imageHeight: 1776,
+            alt: "TECONZ mobile project planner with three goal tabs and an expanded step for mapping the visitor journey.",
+          },
+          {
+            label: "Desktop",
+            image: "/images/portfolio/ui-ux-app-design/teconz-explorer-desktop.webp",
+            imageWidth: 2880,
+            imageHeight: 1614,
+            alt: "TECONZ desktop planner with an introduction on the left and the three steps on the right.",
+          },
+        ],
+      },
     ],
   },
   {
@@ -291,13 +474,45 @@ const CATEGORIES: WorkCategory[] = [
   "Software & AI",
 ]
 
+function UxShot({ screen, bare = false }: { screen: UiuxScreen; bare?: boolean }) {
+  const [x, y, w, h] = screen.viewport ?? [0, 0, screen.imageWidth, screen.imageHeight]
+  const screenEl = (
+    <div
+      className={`uxs-screen${w > h ? " uxs-screen--land" : ""}`}
+      style={{ "--ratio": w / h } as React.CSSProperties}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={screen.image}
+        alt={screen.alt}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        style={{
+          width: `${(100 * screen.imageWidth) / w}%`,
+          height: `${(100 * screen.imageHeight) / h}%`,
+          left: `${(-100 * x) / w}%`,
+          top: `${(-100 * y) / h}%`,
+        }}
+      />
+    </div>
+  )
+  return bare ? screenEl : <div className="uxs-card">{screenEl}</div>
+}
+
 export function TeconzWork() {
   const router = useRouter()
   const [activeCategory, setActiveCategory] = React.useState<WorkCategory>("All")
   const [expandedFolderId, setExpandedFolderId] = React.useState<string | null>(null)
+  const [activeStrategy, setActiveStrategy] = React.useState<CampaignStrategyCard | null>(null)
   const [folderWidth, setFolderWidth] = React.useState(320)
   const expandedPanelRef = React.useRef<HTMLElement>(null)
   const selectedBannerRef = React.useRef<HTMLDivElement>(null)
+  const modalCloseButtonRef = React.useRef<HTMLButtonElement>(null)
+  const modalDialogRef = React.useRef<HTMLDivElement>(null)
+  const strategyTriggerRef = React.useRef<HTMLElement | null>(null)
+  const [activeUx, setActiveUx] = React.useState<UiuxProject | null>(null)
+  const [uxView, setUxView] = React.useState(0)
 
   React.useEffect(() => {
     const updateWidth = () => {
@@ -320,8 +535,83 @@ export function TeconzWork() {
       : WORK_PROJECTS.filter((project) => project.category === activeCategory)
 
   const expandedProject = filteredProjects.find(
-    (project) => project.id === expandedFolderId && project.liveProjects?.length,
+    (project) =>
+      project.id === expandedFolderId &&
+      Boolean(
+        project.liveProjects?.length ||
+          project.campaignProjects?.length ||
+          project.uiuxProjects?.length,
+      ),
   )
+
+  const visibleStrategy = expandedProject?.campaignProjects ? activeStrategy : null
+  const visibleUx = expandedProject?.uiuxProjects ? activeUx : null
+
+  const closeUxModal = React.useCallback(() => {
+    setActiveUx(null)
+    const trigger = strategyTriggerRef.current
+    if (trigger) {
+      window.requestAnimationFrame(() => {
+        trigger.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!visibleUx) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
+    const focusTimer = window.requestAnimationFrame(() => {
+      modalCloseButtonRef.current?.focus({ preventScroll: true })
+    })
+    const onModalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        closeUxModal()
+      }
+    }
+    window.addEventListener("keydown", onModalKeyDown, true)
+    return () => {
+      window.cancelAnimationFrame(focusTimer)
+      window.removeEventListener("keydown", onModalKeyDown, true)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [visibleUx, closeUxModal])
+
+  const closeStrategyModal = React.useCallback(() => {
+    setActiveStrategy(null)
+    const trigger = strategyTriggerRef.current
+    if (trigger) {
+      window.requestAnimationFrame(() => {
+        trigger.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!visibleStrategy) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
+    const focusTimer = window.requestAnimationFrame(() => {
+      modalCloseButtonRef.current?.focus({ preventScroll: true })
+    })
+    const onModalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        closeStrategyModal()
+      }
+    }
+    window.addEventListener("keydown", onModalKeyDown, true)
+    return () => {
+      window.cancelAnimationFrame(focusTimer)
+      window.removeEventListener("keydown", onModalKeyDown, true)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [visibleStrategy, closeStrategyModal])
 
   React.useEffect(() => {
     if (!selectedFile) return
@@ -367,7 +657,7 @@ export function TeconzWork() {
       />
 
       {/* Main Work Content */}
-      <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:px-12 lg:pt-36">
+      <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-24 sm:px-8 sm:pb-20 sm:pt-28 lg:px-12 lg:pt-36">
         {/* Page Hero Intro */}
         <div className="flex flex-col items-start justify-between gap-6 sm:gap-8 lg:flex-row lg:items-end">
           <div className="max-w-[680px]">
@@ -400,7 +690,11 @@ export function TeconzWork() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => {
+                    setActiveStrategy(null)
+                    setActiveUx(null)
+                    setActiveCategory(category)
+                  }}
                   className={[
                     "min-h-[40px] cursor-pointer rounded-full px-3.5 py-2 text-[13px] font-medium transition-all duration-200 sm:min-h-0 sm:px-4 sm:text-[13.5px]",
                     isActive
@@ -443,9 +737,17 @@ export function TeconzWork() {
                 width={folderWidth}
                 appearDelay={index * 110}
                 files={project.files}
-                open={project.liveProjects ? expandedFolderId === project.id : undefined}
+                open={
+                  project.liveProjects || project.campaignProjects || project.uiuxProjects
+                    ? expandedFolderId === project.id
+                    : undefined
+                }
                 onOpenChange={(isOpen) => {
-                  if (project.liveProjects) {
+                  if (project.liveProjects || project.campaignProjects || project.uiuxProjects) {
+                    if (!isOpen) {
+                      setActiveStrategy(null)
+                      setActiveUx(null)
+                    }
                     setExpandedFolderId(isOpen ? project.id : null)
                   }
                 }}
@@ -470,13 +772,24 @@ export function TeconzWork() {
                     },
                   },
                 ]}
-                onFileSelect={(file) =>
+                onFileSelect={(file, fileIndex) => {
+                  if (project.uiuxProjects?.[fileIndex]) {
+                    setExpandedFolderId(project.id)
+                    setUxView(0)
+                    setActiveUx(project.uiuxProjects[fileIndex])
+                    return
+                  }
+                  if (project.campaignProjects?.[fileIndex]) {
+                    setExpandedFolderId(project.id)
+                    setActiveStrategy(project.campaignProjects[fileIndex])
+                    return
+                  }
                   setSelectedFile({
                     folder: project.label,
                     summary: project.summary,
                     file,
                   })
-                }
+                }}
               />
               <p className="mt-4 max-w-[300px] text-[13.5px] leading-[1.45] text-[#414c60]">
                 {project.summary}
@@ -590,6 +903,184 @@ export function TeconzWork() {
           </section>
         ) : null}
 
+        {/* Expanded Performance Marketing Campaign Cards */}
+        {expandedProject?.campaignProjects ? (
+          <section
+            ref={expandedPanelRef}
+            data-gf-keep-open="true"
+            aria-labelledby="pm-showcase-heading"
+            className="mt-10 rounded-[22px] border border-white p-3.5 shadow-[0_25px_50px_-30px_rgba(9,39,88,0.26),0_4px_12px_rgba(19,72,130,0.045)] backdrop-blur-2xl sm:mt-12 sm:rounded-[32px] sm:p-8"
+            style={{
+              background:
+                "linear-gradient(125deg, rgba(247, 251, 255, 0.92), rgba(251, 253, 255, 0.93) 65%, rgba(240, 247, 255, 0.88))",
+            }}
+          >
+            <div className="flex items-center justify-between gap-3.5 px-1 pb-5 pt-1 sm:px-0.5 sm:pb-6 sm:pt-0">
+              <div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#165ea3]">
+                  TECONZ &nbsp; / &nbsp; PORTFOLIO
+                </p>
+                <h2
+                  id="pm-showcase-heading"
+                  className="text-[clamp(22px,3.4vw,39px)] font-bold leading-[1.08] tracking-[-0.046em] text-[#061f45]"
+                >
+                  {expandedProject.label}
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label={`Close ${expandedProject.label} projects`}
+                onClick={() => {
+                  setActiveStrategy(null)
+                  setExpandedFolderId(null)
+                }}
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-[22px]">
+              {expandedProject.campaignProjects.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce9f8] bg-white shadow-[0_8px_24px_-16px_rgba(22,55,99,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,57,108,0.22)]"
+                >
+                  <div
+                    className="m-[7px] grid h-[clamp(225px,76vw,320px)] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[16px] px-1.5 py-4 md:h-[clamp(220px,24vw,296px)]"
+                    style={{ background: item.frameGradient }}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.alt}
+                      width={item.imageWidth}
+                      height={item.imageHeight}
+                      unoptimized
+                      loading="lazy"
+                      className="block h-auto max-h-full w-auto max-w-full rounded-[9px] object-contain shadow-[0_8px_18px_-7px_rgba(1,22,45,0.31)]"
+                    />
+                  </div>
+
+                  <div className="flex flex-1 flex-col items-start px-[21px] pb-[21px] pt-[14px]">
+                    <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
+                      {item.category}
+                    </p>
+                    <h3 className="mb-2 mt-[5px] text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] sm:text-[26px]">
+                      {item.title}
+                    </h3>
+                    <p className="flex-1 text-[15px] leading-[1.47] text-[#394e68]">
+                      {item.summary}
+                    </p>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`View ${item.title} strategy`}
+                      onClick={(event) => {
+                        strategyTriggerRef.current = event.currentTarget
+                        setActiveStrategy(item)
+                      }}
+                      className="group/btn mt-5 flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border-t border-[#e2ecf8] pt-3 text-[14px] font-semibold text-[#095cac] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+                    >
+                      <span>View strategy</span>
+                      <span
+                        aria-hidden="true"
+                        className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#e2f1ff] text-[17px] leading-none text-[#095cac] transition-colors duration-200 group-hover/btn:bg-[#095cac] group-hover/btn:text-white"
+                      >
+                        ↗
+                      </span>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Expanded UI/UX & App Design Projects */}
+        {expandedProject?.uiuxProjects ? (
+          <section
+            ref={expandedPanelRef}
+            data-gf-keep-open="true"
+            aria-labelledby="ux-showcase-heading"
+            className="mt-10 rounded-[22px] border border-white p-3.5 shadow-[0_25px_50px_-30px_rgba(9,39,88,0.26),0_4px_12px_rgba(19,72,130,0.045)] backdrop-blur-2xl sm:mt-12 sm:rounded-[32px] sm:p-8"
+            style={{
+              background:
+                "linear-gradient(125deg, rgba(247, 251, 255, 0.92), rgba(251, 253, 255, 0.93) 65%, rgba(240, 247, 255, 0.88))",
+            }}
+          >
+            <div className="flex items-center justify-between gap-3.5 px-1 pb-5 pt-1 sm:px-0.5 sm:pb-6 sm:pt-0">
+              <div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#165ea3]">
+                  TECONZ &nbsp; / &nbsp; PORTFOLIO
+                </p>
+                <h2
+                  id="ux-showcase-heading"
+                  className="text-[clamp(22px,3.4vw,39px)] font-bold leading-[1.08] tracking-[-0.046em] text-[#061f45]"
+                >
+                  {expandedProject.label}
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label={`Close ${expandedProject.label} projects`}
+                onClick={() => {
+                  setActiveUx(null)
+                  setExpandedFolderId(null)
+                }}
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-[22px]">
+              {expandedProject.uiuxProjects.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce9f8] bg-white shadow-[0_8px_24px_-16px_rgba(22,55,99,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,57,108,0.22)]"
+                >
+                  <div
+                    className="relative m-[7px] h-[clamp(330px,92vw,410px)] overflow-hidden rounded-[16px] px-2.5 py-[22px] md:h-[clamp(314px,29vw,380px)]"
+                    style={{ background: item.frameGradient }}
+                  >
+                    <UxShot screen={item.screens[0]} />
+                  </div>
+                  <div className="flex flex-1 flex-col items-start px-[21px] pb-[21px] pt-[14px]">
+                    <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
+                      {item.category}
+                    </p>
+                    <h3 className="mb-2 mt-[5px] text-[23px] font-bold leading-[1.1] tracking-[-0.047em] text-[#061f45] md:text-[clamp(19px,1.9vw,25px)]">
+                      {item.title}
+                    </h3>
+                    <p className="flex-1 text-[15px] leading-[1.47] text-[#394e68]">
+                      {item.summary}
+                    </p>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`View ${item.title} project`}
+                      onClick={(event) => {
+                        strategyTriggerRef.current = event.currentTarget
+                        setUxView(0)
+                        setActiveUx(item)
+                      }}
+                      className="group/btn mt-5 flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border-t border-[#e2ecf8] pt-3 text-[14px] font-semibold text-[#095cac] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+                    >
+                      <span>View project</span>
+                      <span
+                        aria-hidden="true"
+                        className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#e2f1ff] text-[17px] leading-none text-[#095cac] transition-colors duration-200 group-hover/btn:bg-[#095cac] group-hover/btn:text-white"
+                      >
+                        ↗
+                      </span>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {/* Interactive Hint */}
         <p className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#414c60]/80">
           Hover to lean · Click to open · + to add · ··· for options
@@ -639,7 +1130,253 @@ export function TeconzWork() {
           </div>
         ) : null}
       </main>
+
+      {/* Performance Marketing Strategy Detail Modal */}
+      {visibleStrategy ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeStrategyModal()
+            }
+          }}
+          className="fixed inset-0 z-50 grid place-items-center bg-[#031a36]/58 p-3 backdrop-blur-[7px] sm:p-5"
+        >
+          <div
+            ref={modalDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pm-strategy-detail-title"
+            className="relative max-h-[92dvh] w-full max-w-[min(860px,94vw)] overflow-y-auto rounded-[26px] bg-[#f8fbff] text-[#061f45] shadow-[0_16px_40px_rgba(1,29,65,0.18)] max-[820px]:max-w-[min(92vw,500px)]"
+          >
+            <button
+              ref={modalCloseButtonRef}
+              type="button"
+              aria-label="Close details"
+              onClick={closeStrategyModal}
+              className="absolute right-[15px] top-[15px] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+            >
+              <X className="h-5 w-5" strokeWidth={1.8} />
+            </button>
+
+            <div className="grid grid-cols-1 items-center gap-4 px-[21px] pb-[26px] pt-[60px] min-[821px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[821px]:gap-7 min-[821px]:px-[30px] min-[821px]:pb-[30px] min-[821px]:pt-[54px]">
+              <figure className="m-0 text-center">
+                <Image
+                  src={visibleStrategy.image}
+                  alt={visibleStrategy.alt}
+                  width={visibleStrategy.imageWidth}
+                  height={visibleStrategy.imageHeight}
+                  unoptimized
+                  className="mx-auto block h-auto max-h-[38vh] w-full rounded-[10px] object-contain min-[821px]:max-h-[62vh]"
+                />
+                <figcaption className="mt-2.5 text-[12px] text-[#405b7d]">
+                  {visibleStrategy.caption}
+                </figcaption>
+              </figure>
+
+              <div>
+                <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
+                  {visibleStrategy.category}
+                </p>
+                <h2
+                  id="pm-strategy-detail-title"
+                  className="mb-2 mt-[5px] text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] min-[821px]:text-[26px]"
+                >
+                  {visibleStrategy.title}
+                </h2>
+                <h3 className="mb-1.5 mt-5 text-[18px] font-bold leading-[1.3] tracking-[-0.02em] text-[#061f45]">
+                  {visibleStrategy.detailTitle}
+                </h3>
+                <p className="text-[15px] leading-[1.47] text-[#394e68]">
+                  {visibleStrategy.detail}
+                </p>
+                <h3 className="mb-1.5 mt-5 text-[18px] font-bold leading-[1.3] tracking-[-0.02em] text-[#0d579e]">
+                  Proposed test
+                </h3>
+                <p className="text-[15px] leading-[1.47] text-[#394e68]">
+                  {visibleStrategy.test}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* UI/UX & App Design Project Detail Modal */}
+      {visibleUx ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeUxModal()
+          }}
+          className="fixed inset-0 z-50 grid place-items-center bg-[#031a36]/58 p-3 backdrop-blur-[7px] sm:p-5"
+        >
+          <div
+            ref={modalDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ux-detail-title"
+            className="relative max-h-[92dvh] w-full max-w-[min(860px,94vw)] overflow-y-auto rounded-[26px] bg-[#f8fbff] text-[#061f45] shadow-[0_16px_40px_rgba(1,29,65,0.18)] max-[820px]:max-w-[min(92vw,500px)]"
+          >
+            <button
+              ref={modalCloseButtonRef}
+              type="button"
+              aria-label="Close details"
+              onClick={closeUxModal}
+              className="absolute right-[15px] top-[15px] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+            >
+              <X className="h-5 w-5" strokeWidth={1.8} />
+            </button>
+
+            {(() => {
+              const screen = visibleUx.screens[Math.min(uxView, visibleUx.screens.length - 1)]
+              const landscape = screen.viewport
+                ? screen.viewport[2] > screen.viewport[3]
+                : screen.imageWidth > screen.imageHeight
+              return (
+                <div
+                  className={
+                    landscape
+                      ? "block px-5 pb-[22px] pt-[62px] min-[821px]:px-8 min-[821px]:pb-8 min-[821px]:pt-[58px]"
+                      : "block px-5 pb-[22px] pt-[62px] min-[821px]:grid min-[821px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[821px]:gap-[22px] min-[821px]:px-8 min-[821px]:pb-8 min-[821px]:pt-[58px]"
+                  }
+                >
+                  <figure className={`m-0 flex min-w-0 flex-col text-center ${landscape ? "gap-2.5" : "gap-[18px]"}`}>
+                    <div
+                      key={`${visibleUx.id}-${uxView}`}
+                      className={`uxs-area ${landscape ? "uxs-area--land" : ""}`}
+                    >
+                      <UxShot screen={screen} bare />
+                    </div>
+                    <div role="group" aria-label="Available views" className="flex justify-center gap-1">
+                      {visibleUx.screens.map((s, i) =>
+                        visibleUx.screens.length > 1 ? (
+                          <button
+                            key={s.label}
+                            type="button"
+                            aria-pressed={i === uxView}
+                            onClick={() => {
+                              setUxView(i)
+                              if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
+                            }}
+                            className={`flex min-h-[44px] cursor-pointer items-center rounded-[24px] px-[11px] text-[13px] font-semibold min-[821px]:px-4 ${
+                              i === uxView ? "bg-[#0b3974] text-white" : "bg-[#e8eff8] text-[#154475]"
+                            }`}
+                          >
+                            {s.label}
+                          </button>
+                        ) : (
+                          <span
+                            key={s.label}
+                            className="flex min-h-[44px] items-center rounded-[24px] bg-[#e8eff8] px-4 text-[13px] font-semibold text-[#154475]"
+                          >
+                            {s.label}
+                          </span>
+                        ),
+                      )}
+                    </div>
+                  </figure>
+
+                  <div className={landscape ? "mt-4" : "mt-6 min-[821px]:mt-0"}>
+                    <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
+                      {visibleUx.category}
+                    </p>
+                    <h2
+                      id="ux-detail-title"
+                      className="mb-2 mt-[5px] text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] min-[821px]:text-[26px]"
+                    >
+                      {visibleUx.title}
+                    </h2>
+                    <h3 className="mb-1.5 mt-4 text-[18px] font-bold leading-[1.3] tracking-[-0.02em]">
+                      {visibleUx.detailTitle}
+                    </h3>
+                    <p className="text-[15px] leading-[1.47] text-[#394e68]">{visibleUx.detail}</p>
+                    <h3 className="mb-1.5 mt-4 text-[18px] font-bold leading-[1.3] tracking-[-0.02em]">
+                      Design details
+                    </h3>
+                    <p className="text-[15px] leading-[1.47] text-[#394e68]">{visibleUx.notes}</p>
+                    <p className="mt-4 border-t border-[#dce5f3] pt-3 text-[12px] leading-[1.5] text-[#52637d]">
+                      {visibleUx.disclosure}
+                    </p>
+                  </div>
+                </div>
+              )
+            })()}
+          </div>
+        </div>
+      ) : null}
+
       <style>{`
+        .uxs-area {
+          display: grid;
+          place-items: center;
+          width: 100%;
+          height: clamp(300px, 52svh, 470px);
+          container-type: size;
+        }
+        .uxs-area--land { height: min(50vw, 245px); }
+        @media (min-width: 821px) {
+          .uxs-area { height: clamp(312px, 61vh, 560px); }
+          .uxs-area--land { height: min(35vh, 318px); }
+        }
+        .uxs-card { width: 100%; height: 100%; container-type: size; display: grid; place-items: center; }
+        .uxs-screen {
+          display: block;
+          overflow: hidden;
+          position: relative;
+          width: min(98cqw, calc(99cqh * var(--ratio)));
+          aspect-ratio: var(--ratio);
+          border-radius: 7.5% / 3.5%;
+          background: #151d29;
+          box-shadow: 0 0 0 2px #132239, 0 0 0 4px #a4b2c7, 0 0 0 5px #f4f9ff, 0 17px 25px -5px rgba(2, 23, 53, 0.28);
+        }
+        .uxs-screen--land { border-radius: 10px; box-shadow: 0 3px 15px rgba(9, 41, 85, 0.21); }
+        .uxs-screen img { display: block; position: absolute; max-width: none; max-height: none; object-fit: fill; border-radius: 0; box-shadow: none; }
+        .teconz-folder--fintech-platform .gf-back {
+          background: #d8e8f7;
+        }
+        .teconz-folder--fintech-platform .gf-back::before {
+          content: "";
+          position: absolute;
+          inset: 0 0 auto 0;
+          width: 100%;
+          height: 40%;
+          background: #d8e8f7 url('/images/portfolio/ui-ux-app-design/04-ui-controls.webp') center top / 100% 100% no-repeat;
+          pointer-events: none;
+        }
+        .teconz-folder--fintech-platform .gf-back-sheen { display: none; }
+        .teconz-folder--fintech-platform .gf-tint {
+          background:
+            radial-gradient(ellipse 74% 49% at 5% 28%, rgba(194, 214, 235, 0.75), transparent 88%),
+            radial-gradient(ellipse 59% 47% at 100% 44%, rgba(188, 213, 236, 0.77), transparent 94%),
+            linear-gradient(145deg, #d0dae6 19%, #f7fbff 45%, #fff 61%, #edf3fa 89%, #fbfdff);
+        }
+        .teconz-folder--fintech-platform .gf-front-rim path { stroke: #ffffff; }
+        .teconz-folder--fintech-platform .gf-label {
+          left: 29px;
+          bottom: 32px;
+          max-width: 220px;
+          align-items: center;
+          gap: 6px;
+        }
+        .teconz-folder--fintech-platform .gf-title {
+          color: #0a2345;
+          font-weight: 700;
+          letter-spacing: -0.025em;
+          white-space: nowrap;
+          overflow: visible;
+          text-overflow: clip;
+        }
+        .teconz-folder--fintech-platform .gf-meta { color: #455d79; font-weight: 600; text-align: center; }
+        .teconz-folder--fintech-platform .gf-key--more {
+          color: #112847;
+          background: linear-gradient(145deg, #fff 8%, #f5f9ff 44%, #d9e4f0 90%);
+          box-shadow:
+            inset 0 1.7px 2.4px #fff,
+            inset 0 -1.2px 2px rgba(87, 111, 146, 0.1),
+            0 6px 14.6px rgba(25, 49, 77, 0.18),
+            0 1px 1.7px rgba(25, 44, 67, 0.19);
+        }
         .teconz-folder--web-commerce .gf-back {
           background-color: #cbe5ff;
           background-image: url('/folders/web-commerce-tab.webp');
@@ -649,6 +1386,64 @@ export function TeconzWork() {
         }
         .teconz-folder--web-commerce .gf-tint {
           background: linear-gradient(155deg, rgba(178, 217, 255, 0.88) 0%, rgba(214, 235, 255, 0.9) 42%, rgba(246, 250, 255, 0.96) 100%);
+        }
+        .teconz-folder--marketing-creative .gf-back {
+          background: #c7e6ff;
+        }
+        .teconz-folder--marketing-creative .gf-back::before {
+          content: "";
+          position: absolute;
+          inset: 0 0 auto 0;
+          width: 100%;
+          height: 40%;
+          background: #c7e6ff url('/images/portfolio/performance-marketing/performance-marketing-blue.webp') center top / 100% 100% no-repeat;
+          pointer-events: none;
+        }
+        .teconz-folder--marketing-creative .gf-back-sheen {
+          display: none;
+        }
+        .teconz-folder--marketing-creative .gf-tint {
+          background:
+            radial-gradient(ellipse 78% 53% at 5% 33%, #b6ccff, transparent 85%),
+            radial-gradient(ellipse 65% 57% at 98% 44%, #c6eeff, transparent 93%),
+            linear-gradient(156deg, #dceaff 28%, #eef6ff 55%, #ffffff 93%);
+        }
+        .teconz-folder--marketing-creative .gf-front-rim path {
+          stroke: #ffffff;
+        }
+        .teconz-folder--marketing-creative .gf-label {
+          left: 29px;
+          top: 45px;
+          right: auto;
+          bottom: auto;
+          max-width: 284px;
+          align-items: center;
+          gap: 6px;
+        }
+        .teconz-folder--marketing-creative .gf-title {
+          color: #061f45;
+          font-size: 17.8px;
+          font-weight: 700;
+          letter-spacing: -0.025em;
+          white-space: nowrap;
+          overflow: visible;
+          text-overflow: clip;
+        }
+        .teconz-folder--marketing-creative .gf-meta {
+          color: #405b7d;
+          font-weight: 600;
+          text-align: center;
+        }
+        .teconz-folder--marketing-creative .gf-key--more {
+          color: #ffffff;
+          background: linear-gradient(145deg, #325a8c, #0c2751 55%, #04162e);
+          box-shadow:
+            inset 0 1.6px 2.1px rgba(255, 255, 255, 0.38),
+            0 6.1px 14.6px rgba(16, 57, 108, 0.27),
+            0 1px 1.7px rgba(0, 37, 91, 0.15);
+        }
+        .teconz-folder--marketing-creative .gf-shadow {
+          background: rgba(25, 58, 108, 0.22);
         }
       `}</style>
       <TeconzFooter />
