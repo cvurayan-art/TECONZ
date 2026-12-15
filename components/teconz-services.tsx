@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowRight,
-  Bot,
   CheckCircle2,
   Code2,
   Cpu,
@@ -24,8 +24,8 @@ type ServicePillar = {
   description: string
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
   deliverables: string[]
-  metrics: { label: string; value: string }[]
-  visual: "web" | "marketing" | "ai"
+  image: string
+  imageAlt: string
 }
 
 const SERVICE_PILLARS: ServicePillar[] = [
@@ -43,11 +43,9 @@ const SERVICE_PILLARS: ServicePillar[] = [
       "Scalable React / TypeScript design systems",
       "Technical SEO & Core Web Vitals tuning",
     ],
-    metrics: [
-      { label: "Performance", value: "99+ Score" },
-      { label: "Architecture", value: "Next.js · Edge" },
-    ],
-    visual: "web",
+    image: "/images/services/web-commerce.webp",
+    imageAlt:
+      "Silver laptop and modern smartphone displaying a dark-and-cobalt e-commerce storefront in a studio setting.",
   },
   {
     id: "marketing-creative",
@@ -63,11 +61,9 @@ const SERVICE_PILLARS: ServicePillar[] = [
       "Paid social creative & landing experiments",
       "Conversion copywriting & funnel telemetry",
     ],
-    metrics: [
-      { label: "Creative Output", value: "Brand + Motion" },
-      { label: "Focus", value: "Demand & Launch" },
-    ],
-    visual: "marketing",
+    image: "/images/services/marketing-creative.webp",
+    imageAlt:
+      "Aluminium desktop monitor displaying marketing analytics dashboards surrounded by navy branded stationery and campaign cards.",
   },
   {
     id: "software-ai",
@@ -83,11 +79,9 @@ const SERVICE_PILLARS: ServicePillar[] = [
       "Real-time dashboards & client portals",
       "Evaluation harnesses & production monitoring",
     ],
-    metrics: [
-      { label: "Stack", value: "TypeScript · AI" },
-      { label: "Reliability", value: "Eval-Driven" },
-    ],
-    visual: "ai",
+    image: "/images/services/software-ai.webp",
+    imageAlt:
+      "Modern laptop running a code editor and AI workflow interface beside a cyan-lit silicon AI processor module.",
   },
 ]
 
@@ -115,120 +109,118 @@ const PROCESS_STEPS = [
   },
 ] as const
 
-function ServiceLayerVisual({ kind }: { kind: ServicePillar["visual"] }) {
-  if (kind === "web") {
-    return (
-      <div className="teconz-svc-stage group/vis relative flex h-[230px] w-full items-center justify-center overflow-hidden rounded-[22px] border border-white/85 bg-[#eef5ff]/70 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-45"
-          style={{
-            backgroundImage: "radial-gradient(#4a7ad4 1px, transparent 1.2px)",
-            backgroundSize: "18px 18px",
-          }}
-        />
-        {/* Back layer */}
-        <div className="teconz-svc-layer-1 relative h-[138px] w-full max-w-[230px] rounded-2xl border border-white/90 bg-white/75 p-3 shadow-[0_18px_36px_-18px_rgba(16,56,142,0.3)] backdrop-blur-md">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#0755ff]/75" />
-            <span className="h-2 w-2 rounded-full bg-[#60a5fa]/75" />
-            <span className="h-2 w-2 rounded-full bg-[#bfdbfe]" />
-            <span className="ml-auto h-2 w-14 rounded-full bg-[#dbeafe]" />
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <div className="col-span-2 h-16 rounded-xl bg-gradient-to-br from-[#0755ff]/15 to-[#60a5fa]/25" />
-            <div className="h-16 rounded-xl bg-[#dce9fa]" />
-          </div>
-          <div className="mt-2.5 h-2.5 w-2/3 rounded-full bg-[#cbdcf7]" />
-        </div>
-        {/* Floating glass UI card */}
-        <div className="teconz-svc-layer-2 absolute right-6 bottom-5 flex items-center gap-2.5 rounded-xl border border-white/95 bg-white/90 px-3.5 py-2.5 shadow-[0_16px_28px_-12px_rgba(7,85,255,0.35)] backdrop-blur-xl">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0755ff] text-white text-[11px] font-bold">
-            99
-          </span>
-          <div className="leading-tight">
-            <p className="text-[11px] font-semibold text-[#020c20]">Core Vitals</p>
-            <p className="font-mono text-[10px] text-[#0755ff]">0.4s LCP</p>
-          </div>
-        </div>
-      </div>
-    )
+function ServiceImageStage({ src, alt }: { src: string; alt: string }) {
+  const frameRef = React.useRef<HTMLDivElement>(null)
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch") return
+    const el = frameRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const px = ((event.clientX - rect.left) / rect.width) * 2 - 1
+    const py = ((event.clientY - rect.top) / rect.height) * 2 - 1
+    el.style.setProperty("--svc-px", px.toFixed(3))
+    el.style.setProperty("--svc-py", py.toFixed(3))
   }
 
-  if (kind === "marketing") {
-    return (
-      <div className="teconz-svc-stage group/vis relative flex h-[230px] w-full items-center justify-center overflow-hidden rounded-[22px] border border-white/85 bg-[#eef5ff]/70 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute h-40 w-40 rounded-full bg-[#0755ff]/15 blur-2xl teconz-svc-pulse"
-        />
-        <div className="teconz-svc-layer-1 relative flex w-full max-w-[235px] flex-col gap-2.5 rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-[0_18px_36px_-18px_rgba(16,56,142,0.3)] backdrop-blur-md">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0049e1]">
-              Launch Pulse
-            </span>
-            <span className="rounded-full bg-[#0755ff]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0755ff]">
-              +142% CTR
-            </span>
-          </div>
-          {/* Animated wave bars */}
-          <div className="flex h-16 items-end gap-2 pt-1">
-            {[42, 64, 54, 82, 70, 96].map((h, i) => (
-              <span
-                key={i}
-                className="teconz-svc-bar flex-1 rounded-t-md bg-gradient-to-t from-[#0755ff] to-[#60a5fa]"
-                style={{
-                  height: `${h}%`,
-                  animationDelay: `${i * 0.18}s`,
-                }}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="teconz-svc-layer-2 absolute left-6 bottom-5 rounded-full border border-white/95 bg-white/90 px-3.5 py-1.5 text-[11px] font-semibold text-[#020c20] shadow-[0_14px_26px_-10px_rgba(16,56,142,0.28)] backdrop-blur-xl">
-          Brand · 3D · Motion
-        </div>
-      </div>
-    )
+  const handlePointerLeave = () => {
+    const el = frameRef.current
+    if (!el) return
+    el.style.setProperty("--svc-px", "0")
+    el.style.setProperty("--svc-py", "0")
   }
 
   return (
-    <div className="teconz-svc-stage group/vis relative flex h-[230px] w-full items-center justify-center overflow-hidden rounded-[22px] border border-white/85 bg-[#eef5ff]/70 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)]">
-      {/* Stacked 3D Neural Layers matching Hero CPU motion */}
-      <div className="relative flex w-full flex-col items-center">
-        <div className="teconz-svc-layer-3 z-30 flex w-[88%] max-w-[205px] items-center justify-between rounded-xl border border-white/95 bg-white/80 px-3.5 py-2.5 shadow-[0_14px_26px_-14px_rgba(7,85,255,0.35)] backdrop-blur-xl">
-          <span className="flex items-center gap-2 text-[12px] font-semibold text-[#020c20]">
-            <Bot className="h-4 w-4 text-[#0755ff]" />
-            Agent Layer
-          </span>
-          <span className="h-2 w-2 rounded-full bg-[#0755ff] teconz-svc-pulse" />
-        </div>
-        <div className="teconz-svc-layer-2 z-20 -mt-2 flex w-[94%] max-w-[220px] items-center justify-between rounded-xl border border-white/85 bg-[#dce9fa]/90 px-3.5 py-2.5 shadow-[0_14px_26px_-14px_rgba(16,56,142,0.28)] backdrop-blur-md">
-          <span className="text-[11.5px] font-medium text-[#020c20]">
-            Vector Retrieval &amp; Tools
-          </span>
-          <span className="font-mono text-[10px] text-[#0049e1]">96.4%</span>
-        </div>
-        <div className="teconz-svc-layer-1 z-10 -mt-2 flex w-full max-w-[235px] items-center justify-between rounded-xl border border-white/80 bg-[#0755ff]/10 px-3.5 py-2.5 shadow-[0_16px_28px_-16px_rgba(16,56,142,0.22)]">
-          <span className="font-mono text-[11px] font-medium text-[#414c60]">
-            Telemetry · APIs · Cloud
-          </span>
-          <Cpu className="h-3.5 w-3.5 text-[#0755ff]" />
-        </div>
+    <div
+      ref={frameRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="teconz-svc-imgframe group/vis relative aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-[rgba(56,232,245,0.22)] bg-[#18365A] shadow-[0_18px_38px_-18px_rgba(2,10,28,0.75)]"
+      style={
+        {
+          "--svc-px": "0",
+          "--svc-py": "0",
+        } as React.CSSProperties
+      }
+    >
+      <div className="teconz-svc-parallax h-full w-full">
+        <Image
+          src={src}
+          alt={alt}
+          width={1200}
+          height={900}
+          sizes="(max-width: 1023px) 100vw, 480px"
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/vis:scale-[1.045]"
+        />
       </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[20px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
+      />
     </div>
   )
 }
 
 export function TeconzServices() {
+  const rootRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-svc-reveal]"))
+    if (!items.length) return
+
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (reducedMotion || typeof IntersectionObserver === "undefined") {
+      items.forEach((el) => el.setAttribute("data-visible", "true"))
+      return
+    }
+
+    const revealVisibleInView = () => {
+      const vh = window.innerHeight || 900
+      items.forEach((el) => {
+        const rect = el.getBoundingClientRect()
+        if (rect.top < vh * 0.96 && rect.bottom > 0) {
+          el.setAttribute("data-visible", "true")
+        }
+      })
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          ;(entry.target as HTMLElement).setAttribute("data-visible", "true")
+          observer.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
+    )
+
+    items.forEach((el) => observer.observe(el))
+    revealVisibleInView()
+
+    // Fallback ensures elements never stay hidden after fast anchor jumps
+    const safety = window.setTimeout(() => {
+      items.forEach((el) => el.setAttribute("data-visible", "true"))
+    }, 1800)
+
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(safety)
+    }
+  }, [])
+
   return (
     <div
-      className="relative flex flex-1 w-full flex-col overflow-x-hidden bg-[#dce9fa] text-[#020c20] antialiased"
+      ref={rootRef}
+      className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#dce9fa] text-[#020c20] antialiased"
       style={{
         fontFamily: '"Teconz Inter", var(--font-sans), Inter, Arial, sans-serif',
       }}
     >
-      {/* Ambient sky-blue radial glow extending seamlessly under floating header */}
+      {/* Ambient sky-blue radial glow matching root theme */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -249,7 +241,7 @@ export function TeconzServices() {
       />
 
       <main className="relative z-10 mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-24 sm:px-8 sm:pb-20 sm:pt-28 lg:px-12 lg:pt-36">
-        {/* Hero Split */}
+        {/* Preserved Hero Split */}
         <section className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0049e1]">
@@ -281,14 +273,14 @@ export function TeconzServices() {
             <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-5">
               <Link
                 href="/contact"
-                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-[12px] bg-[#0755ff] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-8px_rgba(7,85,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0047ed] sm:min-h-0"
+                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-[12px] bg-[#0655FF] px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-8px_rgba(6,85,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1967ff] sm:min-h-0"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </Link>
               <Link
                 href="/work"
-                className="inline-flex min-h-[44px] items-center border-b border-[#94a4b8] py-2 text-[15px] font-medium text-[#020c20] transition-colors hover:border-[#0755ff] hover:text-[#0755ff] sm:min-h-0"
+                className="inline-flex min-h-[44px] items-center border-b border-[#94a4b8] py-2 text-[15px] font-medium text-[#020c20] transition-colors hover:border-[#0655FF] hover:text-[#0655FF] sm:min-h-0"
               >
                 Explore Case Folders
               </Link>
@@ -300,39 +292,35 @@ export function TeconzServices() {
           </div>
         </section>
 
-        {/* Three Service Pillars */}
+        {/* Three Horizontal Deep Navy Service Cards */}
         <section
           aria-label="Service pillars"
-          className="mt-16 flex flex-col gap-8"
+          className="mt-16 flex flex-col gap-7 sm:gap-8"
         >
-          {SERVICE_PILLARS.map((pillar) => {
+          {SERVICE_PILLARS.map((pillar, idx) => {
             const Icon = pillar.icon
             return (
               <article
                 key={pillar.id}
                 id={pillar.id}
-                className="scroll-mt-28 rounded-[26px] border border-white/85 p-5 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 sm:scroll-mt-32 sm:rounded-[32px] sm:p-8 lg:p-10"
-                style={{
-                  background:
-                    "linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(224, 238, 255, 0.44) 55%, rgba(255, 255, 255, 0.56) 100%)",
-                  boxShadow:
-                    "inset 0 1.5px 2px rgba(255, 255, 255, 0.96), inset 0 -2px 10px rgba(59, 130, 246, 0.1), 0 24px 54px -26px rgba(16, 56, 142, 0.22)",
-                }}
+                data-svc-reveal="card"
+                style={{ transitionDelay: `${idx * 70}ms` }}
+                className="teconz-svc-card scroll-mt-28 rounded-[26px] border border-[rgba(56,232,245,0.2)] bg-[#0D254D] p-5 text-[#FFFFFF] shadow-[0_24px_54px_-22px_rgba(5,18,45,0.58),inset_0_1px_0_rgba(255,255,255,0.08)] sm:scroll-mt-32 sm:rounded-[30px] sm:p-8 lg:p-10"
               >
-                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                  <div className="lg:col-span-7">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/70 px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#0049e1] shadow-sm">
-                      <Icon className="h-3.5 w-3.5 text-[#0755ff]" strokeWidth={2} />
+                <div className="grid grid-cols-1 items-center gap-7 sm:gap-8 lg:grid-cols-12 lg:gap-10">
+                  <div className="order-2 lg:order-1 lg:col-span-7">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(56,232,245,0.24)] bg-[#18365A] px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#38E8F5]">
+                      <Icon className="h-3.5 w-3.5 text-[#38E8F5]" strokeWidth={2} />
                       <span>{pillar.badge}</span>
                     </div>
 
-                    <h2 className="mt-4 text-[24px] font-bold leading-[1.12] tracking-[-0.035em] text-[#020c20] sm:text-[34px]">
+                    <h2 className="mt-4 text-[24px] font-bold leading-[1.12] tracking-[-0.035em] text-[#FFFFFF] sm:text-[34px]">
                       {pillar.title}
                     </h2>
-                    <p className="mt-2 text-[15.5px] font-medium text-[#0755ff]">
+                    <p className="mt-2 text-[15.5px] font-medium text-[#38E8F5]">
                       {pillar.tagline}
                     </p>
-                    <p className="mt-3 max-w-[60ch] text-[15.5px] leading-[1.6] text-[#414c60]">
+                    <p className="mt-3 max-w-[60ch] text-[15.5px] leading-[1.6] text-[#DCE7F7]">
                       {pillar.description}
                     </p>
 
@@ -340,10 +328,10 @@ export function TeconzServices() {
                       {pillar.deliverables.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2.5 text-[14px] font-medium text-[#020c20]"
+                          className="flex items-start gap-2.5 text-[14px] font-medium text-[#DCE7F7]"
                         >
                           <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#0755ff]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#38E8F5]"
                             strokeWidth={2}
                           />
                           <span>{item}</span>
@@ -351,23 +339,10 @@ export function TeconzServices() {
                       ))}
                     </ul>
 
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                      {pillar.metrics.map((m) => (
-                        <div
-                          key={m.label}
-                          className="rounded-xl border border-white/90 bg-white/75 px-3.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,1)]"
-                        >
-                          <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#414c60]">
-                            {m.label}
-                          </span>
-                          <span className="text-[13.5px] font-semibold text-[#020c20]">
-                            {m.value}
-                          </span>
-                        </div>
-                      ))}
+                    <div className="mt-7 flex flex-wrap items-center">
                       <Link
                         href="/contact"
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0755ff] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_20px_-8px_rgba(7,85,255,0.45)] transition-colors hover:bg-[#0047ed] sm:ml-auto sm:min-h-0 sm:w-auto"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0655FF] px-5 py-2.5 text-[13.5px] font-semibold text-[#FFFFFF] shadow-[0_12px_24px_-8px_rgba(6,85,255,0.6)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1a66ff] hover:shadow-[0_14px_28px_-6px_rgba(6,85,255,0.72)] sm:min-h-0 sm:w-auto"
                       >
                         <span>Discuss Scope</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
@@ -375,8 +350,8 @@ export function TeconzServices() {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5">
-                    <ServiceLayerVisual kind={pillar.visual} />
+                  <div className="order-1 lg:order-2 lg:col-span-5">
+                    <ServiceImageStage src={pillar.image} alt={pillar.imageAlt} />
                   </div>
                 </div>
               </article>
@@ -384,7 +359,7 @@ export function TeconzServices() {
           })}
         </section>
 
-        {/* How We Ship: 3 Process Glass Cards */}
+        {/* How We Ship: 3 Deep Navy Execution Process Cards */}
         <section className="mt-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -397,7 +372,7 @@ export function TeconzServices() {
             </div>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#0755ff] hover:underline"
+              className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#0655FF] hover:underline"
             >
               <span>Book a discovery note</span>
               <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -405,31 +380,27 @@ export function TeconzServices() {
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {PROCESS_STEPS.map((item) => {
+            {PROCESS_STEPS.map((item, idx) => {
               const Icon = item.icon
               return (
                 <div
                   key={item.step}
-                  className="rounded-[26px] border border-white/85 p-6 backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 hover:-translate-y-1"
-                  style={{
-                    background:
-                      "linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(226, 238, 255, 0.42) 100%)",
-                    boxShadow:
-                      "inset 0 1px 1.5px rgba(255, 255, 255, 0.96), 0 18px 36px -22px rgba(16, 56, 142, 0.22)",
-                  }}
+                  data-svc-reveal="process"
+                  style={{ transitionDelay: `${idx * 110}ms` }}
+                  className="teconz-svc-card rounded-[24px] border border-[rgba(56,232,245,0.2)] bg-[#0D254D] p-6 text-[#FFFFFF] shadow-[0_20px_44px_-22px_rgba(5,18,45,0.58),inset_0_1px_0_rgba(255,255,255,0.08)]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[#0755ff]">
+                    <span className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[#38E8F5]">
                       {item.step}
                     </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0755ff]/10 text-[#0755ff]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(56,232,245,0.22)] bg-[#18365A] text-[#38E8F5]">
                       <Icon className="h-4 w-4" strokeWidth={1.9} />
                     </div>
                   </div>
-                  <h3 className="mt-4 text-[19px] font-bold tracking-[-0.025em] text-[#020c20]">
+                  <h3 className="mt-4 text-[19px] font-bold tracking-[-0.025em] text-[#FFFFFF]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[14.5px] leading-[1.55] text-[#414c60]">
+                  <p className="mt-2 text-[14.5px] leading-[1.55] text-[#DCE7F7]">
                     {item.detail}
                   </p>
                 </div>
@@ -442,49 +413,48 @@ export function TeconzServices() {
       <TeconzFooter />
 
       <style>{`
-        .teconz-svc-layer-1 {
-          animation: teconzSvcFloatA 5.4s ease-in-out infinite;
+        [data-svc-reveal] {
+          opacity: 0;
+          transform: translate3d(0, 22px, 0);
+          transition:
+            opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
         }
-        .teconz-svc-layer-2 {
-          animation: teconzSvcFloatB 4.4s ease-in-out -0.8s infinite;
+        [data-svc-reveal][data-visible="true"] {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
         }
-        .teconz-svc-layer-3 {
-          animation: teconzSvcFloatC 3.8s ease-in-out -1.5s infinite;
+        .teconz-svc-card:hover {
+          border-color: rgba(56, 232, 245, 0.44);
+          box-shadow:
+            0 28px 56px -22px rgba(6, 85, 255, 0.34),
+            0 0 0 1px rgba(56, 232, 245, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
-        .teconz-svc-pulse {
-          animation: teconzSvcPulse 3.2s ease-in-out infinite;
-        }
-        .teconz-svc-bar {
-          transform-origin: bottom;
-          animation: teconzSvcBar 2.8s ease-in-out infinite;
-        }
-        @keyframes teconzSvcFloatA {
-          0%, 100% { transform: translate3d(0, 2px, 0); }
-          50% { transform: translate3d(0, -4px, 0); }
-        }
-        @keyframes teconzSvcFloatB {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          50% { transform: translate3d(0, -7px, 0); }
-        }
-        @keyframes teconzSvcFloatC {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          50% { transform: translate3d(0, -10px, 0); }
-        }
-        @keyframes teconzSvcPulse {
-          0%, 100% { opacity: 0.6; transform: scale(0.95); }
-          50% { opacity: 1; transform: scale(1.06); }
-        }
-        @keyframes teconzSvcBar {
-          0%, 100% { transform: scaleY(0.86); }
-          50% { transform: scaleY(1); }
+        .teconz-svc-parallax {
+          transform:
+            perspective(920px)
+            rotateX(calc(var(--svc-py, 0) * -3deg))
+            rotateY(calc(var(--svc-px, 0) * 3.5deg))
+            translate3d(calc(var(--svc-px, 0) * -4px), calc(var(--svc-py, 0) * -4px), 0);
+          transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: transform;
         }
         @media (prefers-reduced-motion: reduce) {
-          .teconz-svc-layer-1,
-          .teconz-svc-layer-2,
-          .teconz-svc-layer-3,
-          .teconz-svc-pulse,
-          .teconz-svc-bar {
-            animation: none !important;
+          [data-svc-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+          }
+          .teconz-svc-parallax {
+            transform: none !important;
+            transition: none !important;
+          }
+          .teconz-svc-imgframe img {
+            transition: none !important;
+            transform: none !important;
           }
         }
       `}</style>

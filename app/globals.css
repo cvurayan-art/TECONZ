@@ -196,6 +196,13 @@
   .teconz-header-bar {
     padding: 6px 8px 6px 14px !important;
     gap: 10px !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.25) !important;
+    backdrop-filter: blur(12px) saturate(1.25) !important;
+    transform: translateZ(0);
+  }
+  .nimbus-nav.teconz-liquid-nav .nimbus-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .teconz-header-logo {
     gap: 8px !important;

@@ -236,6 +236,8 @@ function initGL(canvas: HTMLCanvasElement) {
 
 function supportsRefraction() {
   if (typeof window === "undefined" || typeof CSS === "undefined") return false
+  // Skip SVG displacement backdrop-filter on mobile/coarse pointers to prevent compositor lag
+  if (window.innerWidth < 1024 || window.matchMedia?.("(pointer: coarse)").matches) return false
   const ua = navigator.userAgent
   return /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Firefox\//.test(ua) && typeof CSS.supports === "function" && CSS.supports("backdrop-filter", "url(#a)")
 }
@@ -279,7 +281,7 @@ export function LiquidNavbar({
     const r = T.r * (1 - 0.3 * thin)
     if (s.glc) {
       const { gl: g, u } = s.glc
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 2)
       g.viewport(0, 0, g.drawingBufferWidth, g.drawingBufferHeight)
       g.uniform2f(u.uRes, s.w + PAD * 2, s.h + PAD * 2)
       g.uniform1f(u.uDpr, dpr)
@@ -390,8 +392,9 @@ export function LiquidNavbar({
       step(dt, now)
       draw()
       const busy = s.moving || s.rips.length || s.sats.length || s.mouse.s > 0.01
-      // ambient water keeps moving while visible; reduced-motion only animates on change
-      if (s.visible && (!s.reduce || busy)) s.raf = requestAnimationFrame(tick)
+      const mobile = window.innerWidth < 768 || Boolean(window.matchMedia?.("(pointer: coarse)").matches)
+      // Ambient water runs continuously on desktop; on mobile it runs smoothly during taps/transitions and rests at 0% GPU when idle
+      if (s.visible && ((!s.reduce && !mobile) || busy)) s.raf = requestAnimationFrame(tick)
       else s.raf = 0
     }
     s.raf = requestAnimationFrame(tick)
@@ -423,7 +426,7 @@ export function LiquidNavbar({
     T.x = nx
     const cv = canvasRef.current
     if (cv) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 2)
       const W = s.w + PAD * 2, Hh = s.h + PAD * 2
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) {
         cv.width = Math.round(W * dpr)
