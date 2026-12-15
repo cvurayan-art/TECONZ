@@ -43,6 +43,8 @@ const NAV_ITEMS: LiquidNavItem[] = [
 export function TeconzHeader() {
   const pathname = usePathname()
   const isHome = pathname === "/"
+  const isStickySubpage =
+    pathname.startsWith("/services") || pathname.startsWith("/about")
   const routeIndex = pathname.startsWith("/services")
     ? 1
     : pathname.startsWith("/work")
@@ -65,15 +67,17 @@ export function TeconzHeader() {
   return (
     <header
       className={[
-        "z-30 w-full px-2.5 pt-3 sm:px-6 sm:pt-5 lg:px-12 lg:pt-6",
-        isHome
-          ? "relative min-[761px]:absolute min-[761px]:inset-x-0 min-[761px]:top-0"
-          : "absolute inset-x-0 top-0",
+        "pointer-events-none z-40 w-full px-2.5 pt-3 sm:px-6 sm:pt-5 lg:px-12 lg:pt-6",
+        isStickySubpage
+          ? "fixed inset-x-0 top-0"
+          : isHome
+            ? "sticky top-0 min-[761px]:fixed min-[761px]:inset-x-0 min-[761px]:top-0"
+            : "absolute inset-x-0 top-0",
       ].join(" ")}
     >
       {/* Single-line level Liquid Glass capsule across all screen sizes */}
       <div
-        className="teconz-header-bar mx-auto flex max-w-[1320px] flex-nowrap items-center justify-between gap-2 rounded-full border border-white/85 py-1.5 pl-3 pr-1.5 backdrop-blur-2xl backdrop-saturate-150 sm:gap-3 sm:px-5 sm:py-2.5 lg:gap-4 lg:px-7 lg:py-3.5"
+        className="teconz-header-bar pointer-events-auto mx-auto flex max-w-[1320px] flex-nowrap items-center justify-between gap-2 rounded-full border border-white/85 py-1.5 pl-3 pr-1.5 backdrop-blur-2xl backdrop-saturate-150 sm:gap-3 sm:px-5 sm:py-2.5 lg:gap-4 lg:px-7 lg:py-3.5"
         style={{
           background:
             "linear-gradient(135deg, rgba(226, 238, 255, 0.62) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(213, 230, 255, 0.6) 100%)",

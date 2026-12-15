@@ -2,9 +2,62 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, Compass, Cpu, Layers, ShieldCheck } from "lucide-react"
+import { ArrowRight, Compass, Cpu, Layers, ShieldCheck, Sparkles } from "lucide-react"
 import BlueprintLogo from "@/components/BlueprintLogo"
 import { TeconzFooter } from "@/components/teconz-footer"
+
+type Leader = {
+  role: string
+  name: string
+  initials: string
+  focus: string
+  note: string
+}
+
+const LEADERS: readonly Leader[] = [
+  {
+    role: "Founder",
+    name: "Rayan Qazalbash",
+    initials: "RQ",
+    focus: "Product Vision & Brand Architecture",
+    note: "Sets TECONZ's creative direction and system standards—turning early concepts into distinctive, high-converting digital flagships.",
+  },
+  {
+    role: "Co-Founder",
+    name: "Asad Aziz",
+    initials: "AA",
+    focus: "Software Engineering & AI Systems",
+    note: "Architects TECONZ's full-stack web platforms, interactive interfaces, and practical AI pipelines built for speed and scale.",
+  },
+  {
+    role: "CEO",
+    name: "Danish Ali",
+    initials: "DA",
+    focus: "Growth Strategy & Studio Operations",
+    note: "Leads client partnerships, campaign execution, and delivery velocity so every project ships cleanly with measurable outcomes.",
+  },
+] as const
+
+const STORY_CHAPTERS = [
+  {
+    step: "01",
+    title: "Started with Blueprint Thinking",
+    summary:
+      "TECONZ began with a simple frustration: agencies were separating brand aesthetics, software speed, and conversion strategy into disconnected teams.",
+  },
+  {
+    step: "02",
+    title: "Unified Craft, Growth & Engineering",
+    summary:
+      "By bringing flagship Next.js web builds, performance marketing creative, and production AI workflows into one tight studio, launches became faster and cleaner.",
+  },
+  {
+    step: "03",
+    title: "Built for Ambitious Modern Teams",
+    summary:
+      "Today we partner directly with founders and operators worldwide to ship resilient stores, interactive product experiences, and custom AI systems.",
+  },
+] as const
 
 const PRINCIPLES = [
   {
@@ -35,9 +88,58 @@ const STUDIO_METRICS = [
 ] as const
 
 export function TeconzAbout() {
+  const rootRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-about-reveal]"))
+    if (!items.length) return
+
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (reducedMotion || typeof IntersectionObserver === "undefined") {
+      items.forEach((el) => el.setAttribute("data-visible", "true"))
+      return
+    }
+
+    const revealInView = () => {
+      const vh = window.innerHeight || 900
+      items.forEach((el) => {
+        const rect = el.getBoundingClientRect()
+        if (rect.top < vh * 0.96 && rect.bottom > 0) {
+          el.setAttribute("data-visible", "true")
+        }
+      })
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          ;(entry.target as HTMLElement).setAttribute("data-visible", "true")
+          observer.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -24px 0px" },
+    )
+
+    items.forEach((el) => observer.observe(el))
+    revealInView()
+
+    const safety = window.setTimeout(() => {
+      items.forEach((el) => el.setAttribute("data-visible", "true"))
+    }, 1600)
+
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(safety)
+    }
+  }, [])
+
   return (
     <div
-      className="relative flex flex-1 w-full flex-col overflow-x-hidden bg-[#dce9fa] text-[#020c20] antialiased"
+      ref={rootRef}
+      className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#dce9fa] text-[#020c20] antialiased"
       style={{
         fontFamily: '"Teconz Inter", var(--font-sans), Inter, Arial, sans-serif',
       }}
@@ -132,6 +234,85 @@ export function TeconzAbout() {
           ))}
         </section>
 
+        {/* Our Story Section */}
+        <section
+          id="story"
+          aria-labelledby="about-story-heading"
+          className="mt-16"
+        >
+          <div
+            data-about-reveal="story"
+            className="teconz-about-card rounded-[28px] border border-white/95 p-6 shadow-[0_24px_54px_-24px_rgba(16,56,142,0.24),inset_0_1.5px_1.5px_rgba(255,255,255,0.96)] sm:rounded-[32px] sm:p-8 lg:p-10"
+            style={{
+              background:
+                "linear-gradient(148deg, #c6dfff 0%, #dcebff 52%, #eef5ff 100%)",
+            }}
+          >
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+              <div className="lg:col-span-5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/75 px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#0049e1] shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5 text-[#0755ff]" strokeWidth={2} />
+                  <span>Our Story</span>
+                </div>
+                <h2
+                  id="about-story-heading"
+                  className="mt-4 text-[28px] font-bold leading-[1.1] tracking-[-0.035em] text-[#020c20] sm:text-[38px]"
+                >
+                  Built to close the gap between vision, craft, and scale.
+                </h2>
+                <p className="mt-4 text-[15.5px] leading-[1.64] text-[#35445c]">
+                  Most digital projects slow down when design, engineering, and
+                  growth live in separate places. Great ideas lose momentum in
+                  handoffs, and speed gets traded away for surface polish.
+                </p>
+                <p className="mt-3 text-[15.5px] leading-[1.64] text-[#35445c]">
+                  TECONZ was founded so ambitious brands and product teams get
+                  one cohesive crew—pairing dimensional visual craft with
+                  production code, conversion strategy, and practical AI from
+                  day one.
+                </p>
+
+                {/* Leadership Quick Tags inside Story */}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {LEADERS.map((leader) => (
+                    <span
+                      key={leader.role}
+                      className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/80 px-3 py-1.5 text-[12.5px] font-medium text-[#020c20] shadow-sm"
+                    >
+                      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#0755ff]">
+                        {leader.role}
+                      </span>
+                      <span aria-hidden="true" className="text-[#94a4b8]">·</span>
+                      <span className="font-semibold">{leader.name}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-center gap-4 lg:col-span-7">
+                {STORY_CHAPTERS.map((chapter) => (
+                  <div
+                    key={chapter.step}
+                    className="rounded-[20px] border border-white/90 bg-white/75 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_12px_28px_-18px_rgba(16,56,142,0.2)] backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0755ff] font-mono text-[11px] font-bold text-white shadow-[0_6px_14px_-4px_rgba(7,85,255,0.45)]">
+                        {chapter.step}
+                      </span>
+                      <h3 className="text-[17px] font-bold tracking-[-0.02em] text-[#020c20] sm:text-[18px]">
+                        {chapter.title}
+                      </h3>
+                    </div>
+                    <p className="mt-2 pl-10 text-[14.5px] leading-[1.58] text-[#35445c]">
+                      {chapter.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Operating Principles */}
         <section className="mt-16">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0049e1]">
@@ -142,18 +323,18 @@ export function TeconzAbout() {
           </h2>
 
           <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PRINCIPLES.map((item) => {
+            {PRINCIPLES.map((item, idx) => {
               const Icon = item.icon
               return (
                 <article
                   key={item.title}
-                  className="rounded-[28px] border border-white/85 p-6 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 sm:p-7"
+                  data-about-reveal="principle"
                   style={{
+                    transitionDelay: `${idx * 90}ms`,
                     background:
-                      "linear-gradient(150deg, rgba(255, 255, 255, 0.62) 0%, rgba(224, 238, 255, 0.44) 100%)",
-                    boxShadow:
-                      "inset 0 1.5px 2px rgba(255, 255, 255, 0.96), 0 22px 46px -24px rgba(16, 56, 142, 0.22)",
+                      "linear-gradient(150deg, rgba(255, 255, 255, 0.68) 0%, rgba(224, 238, 255, 0.48) 100%)",
                   }}
+                  className="teconz-about-card rounded-[28px] border border-white/85 p-6 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_22px_46px_-24px_rgba(16,56,142,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 sm:p-7"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0755ff]/10 text-[#0755ff]">
                     <Icon className="h-5 w-5" strokeWidth={1.8} />
@@ -225,9 +406,26 @@ export function TeconzAbout() {
           0%, 100% { transform: translate3d(0, 0, 0); }
           50% { transform: translate3d(0, -4px, 0); }
         }
+        [data-about-reveal] {
+          opacity: 0;
+          transform: translate3d(0, 20px, 0);
+          transition:
+            opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.3s ease;
+        }
+        [data-about-reveal][data-visible="true"] {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
         @media (prefers-reduced-motion: reduce) {
           .teconz-about-tile {
             animation: none !important;
+          }
+          [data-about-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
           }
         }
       `}</style>

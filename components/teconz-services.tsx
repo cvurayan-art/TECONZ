@@ -135,7 +135,7 @@ function ServiceImageStage({ src, alt }: { src: string; alt: string }) {
       ref={frameRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="teconz-svc-imgframe group/vis relative aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-[rgba(56,232,245,0.22)] bg-[#18365A] shadow-[0_18px_38px_-18px_rgba(2,10,28,0.75)]"
+      className="teconz-svc-imgframe group/vis relative aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-white/90 bg-[#c2dcfb] shadow-[0_18px_38px_-18px_rgba(12,44,108,0.3)]"
       style={
         {
           "--svc-px": "0",
@@ -304,23 +304,27 @@ export function TeconzServices() {
                 key={pillar.id}
                 id={pillar.id}
                 data-svc-reveal="card"
-                style={{ transitionDelay: `${idx * 70}ms` }}
-                className="teconz-svc-card scroll-mt-28 rounded-[26px] border border-[rgba(56,232,245,0.2)] bg-[#0D254D] p-5 text-[#FFFFFF] shadow-[0_24px_54px_-22px_rgba(5,18,45,0.58),inset_0_1px_0_rgba(255,255,255,0.08)] sm:scroll-mt-32 sm:rounded-[30px] sm:p-8 lg:p-10"
+                style={{
+                  transitionDelay: `${idx * 70}ms`,
+                  background:
+                    "linear-gradient(148deg, #c6dfff 0%, #dcebff 52%, #eef5ff 100%)",
+                }}
+                className="teconz-svc-card scroll-mt-28 rounded-[26px] border border-white/95 p-5 text-[#020c20] shadow-[0_22px_50px_-24px_rgba(16,56,142,0.24),inset_0_1.5px_1.5px_rgba(255,255,255,0.95)] sm:scroll-mt-32 sm:rounded-[30px] sm:p-8 lg:p-10"
               >
                 <div className="grid grid-cols-1 items-center gap-7 sm:gap-8 lg:grid-cols-12 lg:gap-10">
                   <div className="order-2 lg:order-1 lg:col-span-7">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(56,232,245,0.24)] bg-[#18365A] px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#38E8F5]">
-                      <Icon className="h-3.5 w-3.5 text-[#38E8F5]" strokeWidth={2} />
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/75 px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#0049e1] shadow-sm">
+                      <Icon className="h-3.5 w-3.5 text-[#0655FF]" strokeWidth={2} />
                       <span>{pillar.badge}</span>
                     </div>
 
-                    <h2 className="mt-4 text-[24px] font-bold leading-[1.12] tracking-[-0.035em] text-[#FFFFFF] sm:text-[34px]">
+                    <h2 className="mt-4 text-[24px] font-bold leading-[1.12] tracking-[-0.035em] text-[#020c20] sm:text-[34px]">
                       {pillar.title}
                     </h2>
-                    <p className="mt-2 text-[15.5px] font-medium text-[#38E8F5]">
+                    <p className="mt-2 text-[15.5px] font-medium text-[#0655FF]">
                       {pillar.tagline}
                     </p>
-                    <p className="mt-3 max-w-[60ch] text-[15.5px] leading-[1.6] text-[#DCE7F7]">
+                    <p className="mt-3 max-w-[60ch] text-[15.5px] leading-[1.6] text-[#35445c]">
                       {pillar.description}
                     </p>
 
@@ -328,10 +332,10 @@ export function TeconzServices() {
                       {pillar.deliverables.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2.5 text-[14px] font-medium text-[#DCE7F7]"
+                          className="flex items-start gap-2.5 text-[14px] font-medium text-[#0c1d3a]"
                         >
                           <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#38E8F5]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#0655FF]"
                             strokeWidth={2}
                           />
                           <span>{item}</span>
@@ -342,7 +346,7 @@ export function TeconzServices() {
                     <div className="mt-7 flex flex-wrap items-center">
                       <Link
                         href="/contact"
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0655FF] px-5 py-2.5 text-[13.5px] font-semibold text-[#FFFFFF] shadow-[0_12px_24px_-8px_rgba(6,85,255,0.6)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1a66ff] hover:shadow-[0_14px_28px_-6px_rgba(6,85,255,0.72)] sm:min-h-0 sm:w-auto"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0655FF] px-5 py-2.5 text-[13.5px] font-semibold text-[#FFFFFF] shadow-[0_12px_24px_-8px_rgba(6,85,255,0.48)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1a66ff] hover:shadow-[0_14px_28px_-6px_rgba(6,85,255,0.6)] sm:min-h-0 sm:w-auto"
                       >
                         <span>Discuss Scope</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
@@ -386,21 +390,25 @@ export function TeconzServices() {
                 <div
                   key={item.step}
                   data-svc-reveal="process"
-                  style={{ transitionDelay: `${idx * 110}ms` }}
-                  className="teconz-svc-card rounded-[24px] border border-[rgba(56,232,245,0.2)] bg-[#0D254D] p-6 text-[#FFFFFF] shadow-[0_20px_44px_-22px_rgba(5,18,45,0.58),inset_0_1px_0_rgba(255,255,255,0.08)]"
+                  style={{
+                    transitionDelay: `${idx * 110}ms`,
+                    background:
+                      "linear-gradient(150deg, #c8e1ff 0%, #deecff 55%, #eff6ff 100%)",
+                  }}
+                  className="teconz-svc-card rounded-[24px] border border-white/95 p-6 text-[#020c20] shadow-[0_18px_40px_-22px_rgba(16,56,142,0.22),inset_0_1.5px_1.5px_rgba(255,255,255,0.95)]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[#38E8F5]">
+                    <span className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[#0655FF]">
                       {item.step}
                     </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(56,232,245,0.22)] bg-[#18365A] text-[#38E8F5]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/90 bg-white/80 text-[#0655FF] shadow-sm">
                       <Icon className="h-4 w-4" strokeWidth={1.9} />
                     </div>
                   </div>
-                  <h3 className="mt-4 text-[19px] font-bold tracking-[-0.025em] text-[#FFFFFF]">
+                  <h3 className="mt-4 text-[19px] font-bold tracking-[-0.025em] text-[#020c20]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[14.5px] leading-[1.55] text-[#DCE7F7]">
+                  <p className="mt-2 text-[14.5px] leading-[1.55] text-[#35445c]">
                     {item.detail}
                   </p>
                 </div>
@@ -427,11 +435,11 @@ export function TeconzServices() {
           transform: translate3d(0, 0, 0);
         }
         .teconz-svc-card:hover {
-          border-color: rgba(56, 232, 245, 0.44);
+          border-color: rgba(6, 85, 255, 0.32);
           box-shadow:
-            0 28px 56px -22px rgba(6, 85, 255, 0.34),
-            0 0 0 1px rgba(56, 232, 245, 0.14),
-            inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            0 26px 54px -22px rgba(6, 85, 255, 0.22),
+            0 0 0 1px rgba(147, 197, 253, 0.45),
+            inset 0 1.5px 1.5px rgba(255, 255, 255, 1);
         }
         .teconz-svc-parallax {
           transform:
