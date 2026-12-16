@@ -10,6 +10,11 @@ import GlassFolder, {
   type FolderFile,
 } from "@/components/ui/glass-folder-cards"
 import { TeconzFooter } from "@/components/teconz-footer"
+import {
+  BRAND_SYSTEMS_META,
+  BRAND_SYSTEMS_PROJECTS,
+  type BrandSystemProject,
+} from "@/data/portfolio/brand-systems"
 
 type WorkCategory = "All" | "Web & Commerce" | "Marketing & Creative" | "Software & AI"
 
@@ -89,6 +94,7 @@ type WorkProject = {
   campaignProjects?: CampaignStrategyCard[]
   seoProjects?: SeoProject[]
   automationProjects?: AutomationProject[]
+  brandProjects?: BrandSystemProject[]
   summary: string
 }
 
@@ -110,16 +116,6 @@ const TECONZ_NEURAL_MARBLE: ArtRecipe = {
   angle: -0.45,
   gloss: 0.55,
   veins: 0.45,
-}
-
-const TECONZ_SKY_STREAK: ArtRecipe = {
-  style: "streak",
-  colors: ["#eef5ff", "#d4e4ff", "#7eb0ff", "#1e5eff", "#0b2056", "#f8fbff"],
-  scale: 0.72,
-  warp: 1.45,
-  angle: 0.4,
-  gloss: 0.24,
-  veins: 0,
 }
 
 const WORK_PROJECTS: WorkProject[] = [
@@ -524,20 +520,25 @@ const WORK_PROJECTS: WorkProject[] = [
     ],
   },
   {
-    id: "brand-growth",
+    id: BRAND_SYSTEMS_META.id,
     category: "Marketing & Creative",
-    label: "Brand Systems",
+    label: BRAND_SYSTEMS_META.label,
     tone: "light",
-    art: TECONZ_SKY_STREAK,
+    art: "none",
     seed: 31,
+    frontTint:
+      "radial-gradient(ellipse 85% 65% at 0% 0%, rgba(189, 217, 255, 0.94), transparent 70%), radial-gradient(ellipse 85% 65% at 100% 0%, rgba(214, 234, 255, 0.94), transparent 70%), linear-gradient(155deg, rgba(189, 217, 255, 0.88) 0%, rgba(214, 234, 255, 0.88) 38%, rgba(240, 247, 255, 0.95) 76%, rgba(225, 239, 255, 0.96) 100%)",
+    inkColor: "#071C42",
+    inkSoftColor: "#526781",
     action: "more",
     labelPlacement: "bottom-left",
-    summary: "Cohesive identity guidelines, 3D glass iconography, and scalable web typography.",
-    files: [
-      { name: "3D Glass Monogram", meta: "SVG · Vector pack", art: TECONZ_COBALT_STREAK },
-      { name: "Editorial Motion", meta: "12 presets", art: "aurora" },
-      { name: "Brand Guidelines.pdf", meta: "PDF · 5.6 MB" },
-    ],
+    summary: BRAND_SYSTEMS_META.description,
+    files: BRAND_SYSTEMS_PROJECTS.map((item) => ({
+      name: item.title,
+      meta: item.category,
+      image: item.thumbnail,
+    })),
+    brandProjects: BRAND_SYSTEMS_PROJECTS,
   },
 ]
 
@@ -565,6 +566,7 @@ export function TeconzWork() {
     React.useState<AutomationProject | null>(null)
   const [enlargedAutomationImage, setEnlargedAutomationImage] =
     React.useState<AutomationProject | null>(null)
+  const [activeBrand, setActiveBrand] = React.useState<BrandSystemProject | null>(null)
 
   React.useEffect(() => {
     const updateWidth = () => {
@@ -593,7 +595,8 @@ export function TeconzWork() {
         project.liveProjects?.length ||
         project.campaignProjects?.length ||
         project.seoProjects?.length ||
-        project.automationProjects?.length,
+        project.automationProjects?.length ||
+        project.brandProjects?.length,
       ),
   )
 
@@ -606,6 +609,40 @@ export function TeconzWork() {
   const visibleAutomationLightbox = expandedProject?.automationProjects
     ? enlargedAutomationImage
     : null
+  const visibleBrand = expandedProject?.brandProjects ? activeBrand : null
+
+  const closeBrandModal = React.useCallback(() => {
+    setActiveBrand(null)
+    const trigger = strategyTriggerRef.current
+    if (trigger) {
+      window.requestAnimationFrame(() => {
+        trigger.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!visibleBrand) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
+    const focusTimer = window.requestAnimationFrame(() => {
+      modalCloseButtonRef.current?.focus({ preventScroll: true })
+    })
+    const onModalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        closeBrandModal()
+      }
+    }
+    window.addEventListener("keydown", onModalKeyDown, true)
+    return () => {
+      window.cancelAnimationFrame(focusTimer)
+      window.removeEventListener("keydown", onModalKeyDown, true)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [visibleBrand, closeBrandModal])
 
   const closeSeoModal = React.useCallback(() => {
     setEnlargedSeoImage(null)
@@ -799,6 +836,7 @@ export function TeconzWork() {
                     setEnlargedSeoImage(null)
                     setActiveAutomation(null)
                     setEnlargedAutomationImage(null)
+                    setActiveBrand(null)
                     setActiveCategory(category)
                   }}
                   className={[
@@ -847,7 +885,8 @@ export function TeconzWork() {
                   project.liveProjects ||
                     project.campaignProjects ||
                     project.seoProjects ||
-                    project.automationProjects
+                    project.automationProjects ||
+                    project.brandProjects
                     ? expandedFolderId === project.id
                     : undefined
                 }
@@ -856,7 +895,8 @@ export function TeconzWork() {
                     project.liveProjects ||
                     project.campaignProjects ||
                     project.seoProjects ||
-                    project.automationProjects
+                    project.automationProjects ||
+                    project.brandProjects
                   ) {
                     if (!isOpen) {
                       setActiveStrategy(null)
@@ -864,6 +904,7 @@ export function TeconzWork() {
                       setEnlargedSeoImage(null)
                       setActiveAutomation(null)
                       setEnlargedAutomationImage(null)
+                      setActiveBrand(null)
                     }
                     setExpandedFolderId(isOpen ? project.id : null)
                   }
@@ -903,6 +944,11 @@ export function TeconzWork() {
                   if (project.automationProjects?.[fileIndex]) {
                     setExpandedFolderId(project.id)
                     setActiveAutomation(project.automationProjects[fileIndex])
+                    return
+                  }
+                  if (project.brandProjects?.[fileIndex]) {
+                    setExpandedFolderId(project.id)
+                    setActiveBrand(project.brandProjects[fileIndex])
                     return
                   }
                   setSelectedFile({
@@ -1342,6 +1388,104 @@ export function TeconzWork() {
           </section>
         ) : null}
 
+        {/* Expanded Brand Systems Screenshots Gallery */}
+        {expandedProject?.brandProjects ? (
+          <section
+            ref={expandedPanelRef}
+            data-gf-keep-open="true"
+            aria-labelledby="brand-showcase-heading"
+            className="mt-10 rounded-[24px] border border-white/90 bg-[#f0f7ff]/80 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),0_24px_56px_-22px_rgba(16,56,142,0.18)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e5fb] pb-4 sm:pb-5">
+              <div>
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#0755ff]">
+                  {expandedProject.label} · {expandedProject.brandProjects.length} Showcase Projects
+                </p>
+                <h2
+                  id="brand-showcase-heading"
+                  className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#071C42] sm:text-[28px]"
+                >
+                  Identity &amp; Creative Systems
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label={`Close ${expandedProject.label} projects`}
+                onClick={() => {
+                  setActiveBrand(null)
+                  setExpandedFolderId(null)
+                }}
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#d4e5fb] bg-white text-[#071C42] shadow-sm transition-colors hover:bg-[#e5f1ff] sm:h-10 sm:w-10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {expandedProject.brandProjects.map((item) => (
+                <article
+                  key={item.id}
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dceafa] bg-white/90 shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_16px_38px_-18px_rgba(16,56,142,0.16)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0755ff]/40 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(7,85,255,0.2)]"
+                >
+                  <button
+                    type="button"
+                    aria-label={`View ${item.title} screenshots`}
+                    onClick={(event) => {
+                      strategyTriggerRef.current = event.currentTarget
+                      setActiveBrand(item)
+                    }}
+                    className="relative m-2.5 block aspect-[404/316] w-[calc(100%-1.25rem)] cursor-pointer overflow-hidden rounded-[15px] border border-[#e3effd] bg-[#eaf3ff] transition-colors group-hover:border-[#bdd9ff]"
+                  >
+                    <Image
+                      src={item.thumbnail}
+                      alt={item.title}
+                      width={item.thumbnailWidth}
+                      height={item.thumbnailHeight}
+                      unoptimized
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.025]"
+                    />
+                  </button>
+
+                  <div className="flex flex-1 flex-col px-5 pb-5 pt-2 text-left">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full border border-[#c7e4ff] bg-[#e7f2ff] px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#0755ff]">
+                        {item.category}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#526781]">
+                        {item.screenshots.length} {item.screenshots.length === 1 ? "page" : "pages"}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-[19.5px] font-bold leading-snug tracking-[-0.025em] text-[#071C42]">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 flex-1 text-[14px] leading-[1.52] text-[#526781]">
+                      {item.description}
+                    </p>
+
+                    <div className="mt-5 pt-1">
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          strategyTriggerRef.current = event.currentTarget
+                          setActiveBrand(item)
+                        }}
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0755ff] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,85,255,0.45)] transition-all duration-200 hover:bg-[#0047ed] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0755ff]"
+                      >
+                        <span>View Project</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {/* Interactive Hint */}
         <p className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#414c60]/80">
           Hover to lean · Click to open · + to add · ··· for options
@@ -1769,6 +1913,88 @@ export function TeconzWork() {
         </div>
       ) : null}
 
+      {/* Brand Systems Scrollable Screenshots Modal */}
+      {visibleBrand ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeBrandModal()
+          }}
+          className="fixed inset-0 z-50 grid place-items-center bg-[#071C42]/60 p-3 backdrop-blur-[8px] sm:p-5"
+        >
+          <div
+            ref={modalDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="brand-detail-title"
+            className="relative flex max-h-[92dvh] w-full max-w-[min(780px,95vw)] flex-col overflow-hidden rounded-[24px] border border-white/95 bg-[#f0f7ff] text-[#071C42] shadow-[0_24px_60px_rgba(7,28,66,0.24)] sm:rounded-[28px]"
+          >
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#d4e5fb] px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
+              <div className="min-w-0 text-left">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-full border border-[#c7e4ff] bg-[#e7f2ff] px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.02em] text-[#0755ff]">
+                    {visibleBrand.category}
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-[#d8e6f8] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#526781]">
+                    {visibleBrand.screenshots.length}{" "}
+                    {visibleBrand.screenshots.length === 1 ? "Page" : "Pages"}
+                  </span>
+                </div>
+                <h2
+                  id="brand-detail-title"
+                  className="mt-2 text-[20px] font-bold leading-[1.2] tracking-[-0.025em] text-[#071C42] sm:text-[26px]"
+                >
+                  {visibleBrand.title}
+                </h2>
+              </div>
+              <button
+                ref={modalCloseButtonRef}
+                type="button"
+                aria-label="Close project screenshots viewer"
+                onClick={closeBrandModal}
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d4e5fb] bg-white text-[#071C42] shadow-sm transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0755ff]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6">
+              <div className="flex flex-col gap-3.5 sm:gap-4">
+                {visibleBrand.screenshots.map((page, index) => (
+                  <div
+                    key={page.src}
+                    className="overflow-hidden rounded-[16px] border border-[#dceafa] bg-white shadow-[0_8px_24px_-14px_rgba(7,28,66,0.16)]"
+                  >
+                    <Image
+                      src={page.src}
+                      alt={page.alt}
+                      width={page.width}
+                      height={page.height}
+                      unoptimized
+                      loading={index === 0 ? "eager" : "lazy"}
+                      className="block h-auto w-full object-contain"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col justify-between gap-3 border-t border-[#d4e5fb] bg-[#eaf3ff]/75 px-5 py-3.5 sm:flex-row sm:items-center sm:px-7 sm:py-4">
+              <p className="max-w-[54ch] text-left text-[13.5px] leading-[1.5] text-[#526781]">
+                {visibleBrand.description}
+              </p>
+              <button
+                type="button"
+                onClick={closeBrandModal}
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#cde0f8] bg-white px-5 py-2.5 text-[13.5px] font-semibold text-[#071C42] transition-colors hover:bg-[#e5f1ff]"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <style>{`
         .gf-root.teconz-folder--seo-geo-aeo .gf-back {
           background:
@@ -2010,6 +2236,43 @@ export function TeconzWork() {
         }
         .teconz-folder--cloud-automation .gf-shadow {
           background: rgba(2, 13, 36, 0.34);
+        }
+        .gf-root.teconz-folder--brand-growth .gf-back {
+          background: #c7e1ff;
+        }
+        .gf-root.teconz-folder--brand-growth .gf-back::before {
+          content: "";
+          position: absolute;
+          inset: 0 0 auto 0;
+          width: 100%;
+          height: 41.5%;
+          background: #c7e1ff url('/portfolio/brand-systems/cover.webp') center top / 100% 100% no-repeat;
+          pointer-events: none;
+        }
+        .gf-root.teconz-folder--brand-growth .gf-back-sheen {
+          display: none;
+        }
+        .gf-root.teconz-folder--brand-growth .gf-front-rim path {
+          stroke: rgba(255, 255, 255, 0.85);
+        }
+        .gf-root.teconz-folder--brand-growth .gf-title {
+          font-weight: 700;
+          letter-spacing: -0.025em;
+          white-space: nowrap;
+          overflow: visible;
+          text-overflow: clip;
+        }
+        .gf-root.teconz-folder--brand-growth .gf-meta {
+          font-weight: 600;
+        }
+        .gf-root[data-tone].teconz-folder--brand-growth .gf-key--more {
+          color: #071C42;
+          background: linear-gradient(145deg, #FFFFFF 8%, #F0F7FF 48%, #DCEAFF 96%);
+          box-shadow:
+            inset 0 1.8px 2.4px rgba(255, 255, 255, 1),
+            inset 0 -1.5px 2.4px rgba(82, 103, 129, 0.14),
+            0 8px 18px -4px rgba(16, 56, 142, 0.2),
+            0 0 0 1px rgba(255, 255, 255, 0.9);
         }
       `}</style>
       <TeconzFooter />
