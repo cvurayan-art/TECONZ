@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="58" viewBox="0 0 220 58" fill="none">
+  <defs>
+    <linearGradient id="pillBg" x1="0" y1="0" x2="220" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#EDF5FF" stop-opacity="0.9"/>
+    </linearGradient>
+    <filter id="pillShadow" x="0" y="0" width="220" height="58" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1E4B9E" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <g filter="url(#pillShadow)">
+    <rect x="8" y="6" width="204" height="40" rx="20" fill="url(#pillBg)" stroke="#FFFFFF" stroke-width="1.5"/>
+    <rect x="9" y="7" width="202" height="38" rx="19" stroke="#C7E4FF" stroke-opacity="0.55" stroke-width="1"/>
+  </g>
+  <circle cx="31" cy="25" r="7.5" stroke="#075BE5" stroke-width="2.4"/>
+  <path d="M36.5 30.5L42 36" stroke="#075BE5" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

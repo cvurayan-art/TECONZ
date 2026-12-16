@@ -43,9 +43,9 @@ const SERVICE_PILLARS: ServicePillar[] = [
       "Scalable React / TypeScript design systems",
       "Technical SEO & Core Web Vitals tuning",
     ],
-    image: "/images/services/web-commerce.webp",
+    image: "/images/services/web-commerce-studio.webp",
     imageAlt:
-      "Silver laptop and modern smartphone displaying a dark-and-cobalt e-commerce storefront in a studio setting.",
+      "Editorial daylight studio photograph of a silver MacBook Pro and iPhone on a concrete desk displaying an e-commerce storefront and shopping cart.",
   },
   {
     id: "marketing-creative",
@@ -61,9 +61,9 @@ const SERVICE_PILLARS: ServicePillar[] = [
       "Paid social creative & landing experiments",
       "Conversion copywriting & funnel telemetry",
     ],
-    image: "/images/services/marketing-creative.webp",
+    image: "/images/services/marketing-creative-studio.webp",
     imageAlt:
-      "Aluminium desktop monitor displaying marketing analytics dashboards surrounded by navy branded stationery and campaign cards.",
+      "Bright architectural studio photograph of an aluminum monitor showing light-blue campaign analytics curves alongside printed brand swatches and stationery.",
   },
   {
     id: "software-ai",
@@ -79,9 +79,9 @@ const SERVICE_PILLARS: ServicePillar[] = [
       "Real-time dashboards & client portals",
       "Evaluation harnesses & production monitoring",
     ],
-    image: "/images/services/software-ai.webp",
+    image: "/images/services/software-ai-studio.webp",
     imageAlt:
-      "Modern laptop running a code editor and AI workflow interface beside a cyan-lit silicon AI processor module.",
+      "Natural daylight studio photograph of a space-grey MacBook Pro running a split-screen code editor and AI node workflow diagram on a clean timber desk.",
   },
 ]
 

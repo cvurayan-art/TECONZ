@@ -4,7 +4,7 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, ExternalLink, Sparkles, X } from "lucide-react"
+import { ArrowRight, CheckCircle2, ExternalLink, Sparkles, X, ZoomIn } from "lucide-react"
 import GlassFolder, {
   type ArtRecipe,
   type FolderFile,
@@ -42,26 +42,30 @@ type CampaignStrategyCard = {
   frameGradient: string
 }
 
-type UiuxScreen = {
-  label: string
+type SeoProject = {
+  id: string
+  title: string
+  subtitle: string
+  category: string
   image: string
   imageWidth: number
   imageHeight: number
-  viewport?: [number, number, number, number]
   alt: string
+  description: string
+  features: string[]
+  tags: string[]
 }
 
-type UiuxProject = {
+type AutomationProject = {
   id: string
   title: string
   category: string
-  summary: string
-  detailTitle: string
-  detail: string
-  notes: string
-  disclosure: string
-  frameGradient: string
-  screens: UiuxScreen[]
+  image: string
+  imageWidth: number
+  imageHeight: number
+  alt: string
+  description: string
+  tags: string[]
 }
 
 type WorkProject = {
@@ -83,7 +87,8 @@ type WorkProject = {
   files: FolderFile[]
   liveProjects?: LiveProjectCard[]
   campaignProjects?: CampaignStrategyCard[]
-  uiuxProjects?: UiuxProject[]
+  seoProjects?: SeoProject[]
+  automationProjects?: AutomationProject[]
   summary: string
 }
 
@@ -105,16 +110,6 @@ const TECONZ_NEURAL_MARBLE: ArtRecipe = {
   angle: -0.45,
   gloss: 0.55,
   veins: 0.45,
-}
-
-const TECONZ_ICE_MARBLE: ArtRecipe = {
-  style: "marble",
-  colors: ["#061126", "#153264", "#2563eb", "#60a5fa", "#c7ddff", "#f3f8ff"],
-  scale: 0.72,
-  warp: 3.3,
-  angle: 0.75,
-  gloss: 0.48,
-  veins: 0.35,
 }
 
 const TECONZ_SKY_STREAK: ArtRecipe = {
@@ -212,7 +207,7 @@ const WORK_PROJECTS: WorkProject[] = [
     inkColor: "#ffffff",
     inkSoftColor: "rgba(219, 234, 254, 0.78)",
     action: "more",
-    labelPlacement: "top-right",
+    labelPlacement: "bottom-left",
     summary: "Production LLM workflows, retrieval pipelines, and autonomous internal ops tooling.",
     files: [
       { name: "AI Scholar Hunt", meta: "AI & Education", image: "/projects/ai-scholar-hunt-desktop.webp", href: "https://asad-aziz-ai-scholar-hunt.hf.space/" },
@@ -266,7 +261,7 @@ const WORK_PROJECTS: WorkProject[] = [
     art: "none",
     seed: 5,
     action: "more",
-    labelPlacement: "top-left",
+    labelPlacement: "bottom-left",
     summary: "Paid social campaigns, creative testing and seasonal promotions for e-commerce brands.",
     files: [
       {
@@ -340,95 +335,117 @@ const WORK_PROJECTS: WorkProject[] = [
     ],
   },
   {
-    id: "fintech-platform",
-    category: "Web & Commerce",
-    label: "UI/UX & App Design",
+    id: "seo-geo-aeo",
+    category: "Marketing & Creative",
+    label: "SEO, GEO & AEO",
     tone: "light",
     art: "none",
     seed: 19,
+    frontTint:
+      "linear-gradient(145deg, rgba(216, 230, 247, 0.96) 0%, rgba(239, 246, 255, 0.96) 45%, rgba(250, 252, 255, 0.98) 100%)",
+    inkColor: "#08234F",
+    inkSoftColor: "#65748B",
     action: "more",
     labelPlacement: "bottom-left",
-    summary: "Mobile banking and trading concepts, plus an interactive project planner.",
+    summary:
+      "Search engine optimisation, AI search visibility and answer engine optimisation for modern digital discovery.",
     files: [
-      { name: "Wise Business", meta: "Banking · Independent UI concept", image: "/images/portfolio/ui-ux-app-design/wise-calculator-comparison.webp" },
-      { name: "Binance", meta: "Trading · Independent UI concept", image: "/images/portfolio/ui-ux-app-design/binance-ui-concept.webp" },
-      { name: "TECONZ Project Explorer", meta: "Web design · Interactive planner", image: "/images/portfolio/ui-ux-app-design/teconz-explorer-desktop.webp" },
+      {
+        name: "OpenSEO",
+        meta: "Search Engine Optimisation",
+        image: "/images/portfolio/seo/openseo-project.webp",
+      },
+      {
+        name: "GEO-SEO",
+        meta: "Generative Engine Optimisation",
+        image: "/images/portfolio/seo/geo-seo-project.webp",
+      },
+      {
+        name: "SEO + AEO",
+        meta: "Answer Engine Optimisation",
+        image: "/images/portfolio/seo/seo-aeo-project.webp",
+      },
     ],
-    uiuxProjects: [
+    seoProjects: [
       {
-        id: "uiux-wise-study",
-        title: "Wise Business",
-        category: "Banking · Independent UI concept",
-        summary: "A mobile calculator puts the exchange rate, transfer fee and expected arrival in one view.",
-        detailTitle: "What will the recipient get?",
-        detail: "The two amount fields sit together so the sender can compare pounds and rand. The fee and delivery estimate appear just above the final action.",
-        notes: "Switch between the design and the browser build to compare the chart labels, vertical spacing and bottom navigation.",
-        disclosure: "Independent interface study. No affiliation with Wise. All values are illustrative.",
-        frameGradient: "linear-gradient(145deg, #eaf0f9, #c6dcf7)",
-        screens: [
-          {
-            label: "Design",
-            image: "/images/portfolio/ui-ux-app-design/wise-calculator-comparison.webp",
-            imageWidth: 833,
-            imageHeight: 806,
-            viewport: [490, 44, 315, 684],
-            alt: "Wise Business design study showing a GBP to ZAR transfer calculator with a rate chart, fee and arrival estimate.",
-          },
-          {
-            label: "Browser build",
-            image: "/images/portfolio/ui-ux-app-design/wise-calculator-comparison.webp",
-            imageWidth: 833,
-            imageHeight: 806,
-            viewport: [52, 49, 351, 749],
-            alt: "Local browser implementation of the transfer calculator with a fixed bottom navigation bar.",
-          },
+        id: "openseo",
+        title: "OpenSEO",
+        subtitle: "Open-Source SEO Toolkit",
+        category: "Search Engine Optimisation",
+        image: "/images/portfolio/seo/openseo-project.webp",
+        imageWidth: 1024,
+        imageHeight: 682,
+        alt: "OpenSEO open-source SEO toolkit graphic featuring a 3D blue magnifying glass, search interface, MCP agent badge, and six capability icons.",
+        description:
+          "An open-source SEO toolkit combining keyword research, rank tracking, competitor analysis and website auditing with AI agent accessibility.",
+        features: [
+          "Keyword research",
+          "Rank tracking",
+          "Competitor insights",
+          "Backlink analysis",
+          "Website audits",
+          "AI visibility monitoring",
+        ],
+        tags: [
+          "OpenSEO",
+          "MCP",
+          "Technical SEO",
+          "Keyword Research",
+          "AI Agents",
         ],
       },
       {
-        id: "uiux-binance-study",
-        title: "Binance",
-        category: "Trading · Independent UI concept",
-        summary: "A dark mobile dashboard separates the balance, market activity and shortcuts into distinct sections.",
-        detailTitle: "How do you scan a busy dashboard?",
-        detail: "The summary takes the top spot. A two-column grid then groups market movement, card features and payment shortcuts so each section has a clear focus.",
-        notes: "Yellow marks the selected navigation item and the primary action. Short labels and a small chart keep the market card compact.",
-        disclosure: "Independent interface study. No affiliation with Binance. All values are illustrative.",
-        frameGradient: "linear-gradient(150deg, #e3edf8, #afc3db)",
-        screens: [
-          {
-            label: "Dashboard",
-            image: "/images/portfolio/ui-ux-app-design/binance-ui-concept.webp",
-            imageWidth: 442,
-            imageHeight: 903,
-            alt: "Binance interface study with a dark dashboard, market chart, action tiles and bottom navigation.",
-          },
+        id: "geo-seo",
+        title: "GEO-SEO",
+        subtitle: "AI Search Visibility Audit",
+        category: "Generative Engine Optimisation",
+        image: "/images/portfolio/seo/geo-seo-project.webp",
+        imageWidth: 1024,
+        imageHeight: 682,
+        alt: "GEO-SEO AI search visibility audit graphic featuring a 3D blue quotation bubble, audit reports, Claude Code Skill badge, and six audit icons.",
+        description:
+          "An AI search visibility auditing tool designed to evaluate brand discoverability across generative search platforms and identify technical optimisation opportunities.",
+        features: [
+          "AI citation analysis",
+          "Crawler accessibility",
+          "Brand mention monitoring",
+          "Structured data analysis",
+          "Technical SEO auditing",
+          "PDF reporting",
+        ],
+        tags: [
+          "Claude Code",
+          "GEO",
+          "Technical SEO",
+          "Schema Markup",
+          "AI Search",
         ],
       },
       {
-        id: "uiux-teconz-planner",
-        title: "TECONZ Project Explorer",
-        category: "Web design · Interactive planner",
-        summary: "Visitors choose a goal, explore a three-step plan and download the outline for their team.",
-        detailTitle: "Where should a new project start?",
-        detail: "The planner starts with three goals. Visitors can choose to build a website, grow sales or automate work. Each choice opens a different outline with expandable steps.",
-        notes: "On a phone, the introduction sits above the planner. On desktop, they sit side by side. Both layouts keep the download action next to the steps.",
-        disclosure: "TECONZ in-house project. Screens captured from the component running locally.",
-        frameGradient: "linear-gradient(140deg, #eafaff, #badbff)",
-        screens: [
-          {
-            label: "Mobile",
-            image: "/images/portfolio/ui-ux-app-design/teconz-explorer-planner.webp",
-            imageWidth: 780,
-            imageHeight: 1776,
-            alt: "TECONZ mobile project planner with three goal tabs and an expanded step for mapping the visitor journey.",
-          },
-          {
-            label: "Desktop",
-            image: "/images/portfolio/ui-ux-app-design/teconz-explorer-desktop.webp",
-            imageWidth: 2880,
-            imageHeight: 1614,
-            alt: "TECONZ desktop planner with an introduction on the left and the three steps on the right.",
-          },
+        id: "seo-aeo",
+        title: "SEO + AEO",
+        subtitle: "AI Search Dashboard",
+        category: "Answer Engine Optimisation",
+        image: "/images/portfolio/seo/seo-aeo-project.webp",
+        imageWidth: 1024,
+        imageHeight: 682,
+        alt: "SEO + AEO AI Search Dashboard graphic featuring ascending 3D blue analytics bars, Graphed MCP label, and six search tracking metrics.",
+        description:
+          "An analytics dashboard that brings organic search performance and AI-referred traffic together to provide insights into digital visibility and user engagement.",
+        features: [
+          "AI session tracking",
+          "Traffic share analysis",
+          "Engagement monitoring",
+          "Ad spend analysis",
+          "Organic traffic monitoring",
+          "Top-performing pages",
+        ],
+        tags: [
+          "Graphed MCP",
+          "AEO",
+          "SEO Analytics",
+          "AI Traffic",
+          "Data Visualisation",
         ],
       },
     ],
@@ -436,17 +453,74 @@ const WORK_PROJECTS: WorkProject[] = [
   {
     id: "cloud-automation",
     category: "Software & AI",
-    label: "Cloud & Automation",
+    label: "Automation & Tools",
     tone: "dark",
-    art: TECONZ_ICE_MARBLE,
+    art: "none",
     seed: 23,
     action: "more",
-    labelPlacement: "top-right",
-    summary: "Zero-downtime platform engineering, telemetry pipelines, and AI-assisted support triage.",
+    labelPlacement: "bottom-left",
+    summary:
+      "Intelligent workflows, AI-powered tools and business automation that simplify everyday operations.",
     files: [
-      { name: "Telemetry Engine", meta: "120k events/s", art: TECONZ_NEURAL_MARBLE },
-      { name: "Triage Classifier", meta: "98.1% precision", art: TECONZ_SKY_STREAK },
-      { name: "Runbook.md", meta: "Docs · 24 KB" },
+      {
+        name: "WhatsApp Order Automation",
+        meta: "Business Automation",
+        image: "/images/portfolio/automation-tools/whatsapp-order-automation.webp",
+      },
+      {
+        name: "AI Email Auto-Reply Agent",
+        meta: "AI-Powered Automation",
+        image: "/images/portfolio/automation-tools/ai-email-auto-reply-agent.webp",
+      },
+      {
+        name: "Dropshipping Automation System",
+        meta: "E-Commerce Automation",
+        image: "/images/portfolio/automation-tools/dropshipping-automation-system.webp",
+      },
+    ],
+    automationProjects: [
+      {
+        id: "whatsapp-order-automation",
+        title: "WhatsApp Order Automation",
+        category: "Business Automation",
+        image: "/images/portfolio/automation-tools/whatsapp-order-automation.webp",
+        imageWidth: 1024,
+        imageHeight: 576,
+        alt: "WhatsApp Order Automation workflow diagram showing interactive WhatsApp menu chat messages alongside n8n webhook, router, order confirmation, SQLite save, and tracking steps.",
+        description:
+          "Automated WhatsApp ordering system that manages product menus, customer orders, confirmations and real-time status updates.",
+        tags: ["n8n", "WhatsApp Business API", "Node.js", "SQLite"],
+      },
+      {
+        id: "ai-email-auto-reply-agent",
+        title: "AI Email Auto-Reply Agent",
+        category: "AI-Powered Automation",
+        image: "/images/portfolio/automation-tools/ai-email-auto-reply-agent.webp",
+        imageWidth: 1024,
+        imageHeight: 576,
+        alt: "AI Email Auto-Reply Agent workflow diagram showing Gmail draft approval alongside fetch, classify, retrieve, draft, review, verify, send, and audit stages.",
+        description:
+          "An intelligent email assistant that classifies incoming messages, retrieves relevant information and generates contextual replies with human approval before sending.",
+        tags: ["n8n", "OpenAI", "FastAPI", "Gmail API", "RAG", "SQLite"],
+      },
+      {
+        id: "dropshipping-automation-system",
+        title: "Dropshipping Automation System",
+        category: "E-Commerce Automation",
+        image: "/images/portfolio/automation-tools/dropshipping-automation-system.webp",
+        imageWidth: 1024,
+        imageHeight: 576,
+        alt: "Dropshipping Automation System workflow diagram showing Shopify, WooCommerce, and Amazon integration from order import and stock check to supplier confirmation and tracking sync.",
+        description:
+          "An automated e-commerce workflow that manages order processing, inventory synchronisation, supplier coordination and shipment tracking.",
+        tags: [
+          "Shopify",
+          "WooCommerce",
+          "Amazon",
+          "Inventory Sync",
+          "Workflow Automation",
+        ],
+      },
     ],
   },
   {
@@ -457,7 +531,7 @@ const WORK_PROJECTS: WorkProject[] = [
     art: TECONZ_SKY_STREAK,
     seed: 31,
     action: "more",
-    labelPlacement: "top-left",
+    labelPlacement: "bottom-left",
     summary: "Cohesive identity guidelines, 3D glass iconography, and scalable web typography.",
     files: [
       { name: "3D Glass Monogram", meta: "SVG · Vector pack", art: TECONZ_COBALT_STREAK },
@@ -474,32 +548,6 @@ const CATEGORIES: WorkCategory[] = [
   "Software & AI",
 ]
 
-function UxShot({ screen, bare = false }: { screen: UiuxScreen; bare?: boolean }) {
-  const [x, y, w, h] = screen.viewport ?? [0, 0, screen.imageWidth, screen.imageHeight]
-  const screenEl = (
-    <div
-      className={`uxs-screen${w > h ? " uxs-screen--land" : ""}`}
-      style={{ "--ratio": w / h } as React.CSSProperties}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={screen.image}
-        alt={screen.alt}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        style={{
-          width: `${(100 * screen.imageWidth) / w}%`,
-          height: `${(100 * screen.imageHeight) / h}%`,
-          left: `${(-100 * x) / w}%`,
-          top: `${(-100 * y) / h}%`,
-        }}
-      />
-    </div>
-  )
-  return bare ? screenEl : <div className="uxs-card">{screenEl}</div>
-}
-
 export function TeconzWork() {
   const router = useRouter()
   const [activeCategory, setActiveCategory] = React.useState<WorkCategory>("All")
@@ -511,8 +559,12 @@ export function TeconzWork() {
   const modalCloseButtonRef = React.useRef<HTMLButtonElement>(null)
   const modalDialogRef = React.useRef<HTMLDivElement>(null)
   const strategyTriggerRef = React.useRef<HTMLElement | null>(null)
-  const [activeUx, setActiveUx] = React.useState<UiuxProject | null>(null)
-  const [uxView, setUxView] = React.useState(0)
+  const [activeSeo, setActiveSeo] = React.useState<SeoProject | null>(null)
+  const [enlargedSeoImage, setEnlargedSeoImage] = React.useState<SeoProject | null>(null)
+  const [activeAutomation, setActiveAutomation] =
+    React.useState<AutomationProject | null>(null)
+  const [enlargedAutomationImage, setEnlargedAutomationImage] =
+    React.useState<AutomationProject | null>(null)
 
   React.useEffect(() => {
     const updateWidth = () => {
@@ -539,16 +591,25 @@ export function TeconzWork() {
       project.id === expandedFolderId &&
       Boolean(
         project.liveProjects?.length ||
-          project.campaignProjects?.length ||
-          project.uiuxProjects?.length,
+        project.campaignProjects?.length ||
+        project.seoProjects?.length ||
+        project.automationProjects?.length,
       ),
   )
 
   const visibleStrategy = expandedProject?.campaignProjects ? activeStrategy : null
-  const visibleUx = expandedProject?.uiuxProjects ? activeUx : null
+  const visibleSeo = expandedProject?.seoProjects ? activeSeo : null
+  const visibleSeoLightbox = expandedProject?.seoProjects ? enlargedSeoImage : null
+  const visibleAutomation = expandedProject?.automationProjects
+    ? activeAutomation
+    : null
+  const visibleAutomationLightbox = expandedProject?.automationProjects
+    ? enlargedAutomationImage
+    : null
 
-  const closeUxModal = React.useCallback(() => {
-    setActiveUx(null)
+  const closeSeoModal = React.useCallback(() => {
+    setEnlargedSeoImage(null)
+    setActiveSeo(null)
     const trigger = strategyTriggerRef.current
     if (trigger) {
       window.requestAnimationFrame(() => {
@@ -558,7 +619,7 @@ export function TeconzWork() {
   }, [])
 
   React.useEffect(() => {
-    if (!visibleUx) return
+    if (!visibleSeo && !visibleSeoLightbox) return
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
@@ -569,7 +630,11 @@ export function TeconzWork() {
       if (event.key === "Escape") {
         event.preventDefault()
         event.stopImmediatePropagation()
-        closeUxModal()
+        if (visibleSeoLightbox) {
+          setEnlargedSeoImage(null)
+        } else {
+          closeSeoModal()
+        }
       }
     }
     window.addEventListener("keydown", onModalKeyDown, true)
@@ -578,7 +643,45 @@ export function TeconzWork() {
       window.removeEventListener("keydown", onModalKeyDown, true)
       document.body.style.overflow = prevOverflow
     }
-  }, [visibleUx, closeUxModal])
+  }, [visibleSeo, visibleSeoLightbox, closeSeoModal])
+
+  const closeAutomationModal = React.useCallback(() => {
+    setEnlargedAutomationImage(null)
+    setActiveAutomation(null)
+    const trigger = strategyTriggerRef.current
+    if (trigger) {
+      window.requestAnimationFrame(() => {
+        trigger.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!visibleAutomation && !visibleAutomationLightbox) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
+    const focusTimer = window.requestAnimationFrame(() => {
+      modalCloseButtonRef.current?.focus({ preventScroll: true })
+    })
+    const onModalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        if (visibleAutomationLightbox) {
+          setEnlargedAutomationImage(null)
+        } else {
+          closeAutomationModal()
+        }
+      }
+    }
+    window.addEventListener("keydown", onModalKeyDown, true)
+    return () => {
+      window.cancelAnimationFrame(focusTimer)
+      window.removeEventListener("keydown", onModalKeyDown, true)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [visibleAutomation, visibleAutomationLightbox, closeAutomationModal])
 
   const closeStrategyModal = React.useCallback(() => {
     setActiveStrategy(null)
@@ -692,7 +795,10 @@ export function TeconzWork() {
                   aria-selected={isActive}
                   onClick={() => {
                     setActiveStrategy(null)
-                    setActiveUx(null)
+                    setActiveSeo(null)
+                    setEnlargedSeoImage(null)
+                    setActiveAutomation(null)
+                    setEnlargedAutomationImage(null)
                     setActiveCategory(category)
                   }}
                   className={[
@@ -738,15 +844,26 @@ export function TeconzWork() {
                 appearDelay={index * 110}
                 files={project.files}
                 open={
-                  project.liveProjects || project.campaignProjects || project.uiuxProjects
+                  project.liveProjects ||
+                    project.campaignProjects ||
+                    project.seoProjects ||
+                    project.automationProjects
                     ? expandedFolderId === project.id
                     : undefined
                 }
                 onOpenChange={(isOpen) => {
-                  if (project.liveProjects || project.campaignProjects || project.uiuxProjects) {
+                  if (
+                    project.liveProjects ||
+                    project.campaignProjects ||
+                    project.seoProjects ||
+                    project.automationProjects
+                  ) {
                     if (!isOpen) {
                       setActiveStrategy(null)
-                      setActiveUx(null)
+                      setActiveSeo(null)
+                      setEnlargedSeoImage(null)
+                      setActiveAutomation(null)
+                      setEnlargedAutomationImage(null)
                     }
                     setExpandedFolderId(isOpen ? project.id : null)
                   }
@@ -773,15 +890,19 @@ export function TeconzWork() {
                   },
                 ]}
                 onFileSelect={(file, fileIndex) => {
-                  if (project.uiuxProjects?.[fileIndex]) {
-                    setExpandedFolderId(project.id)
-                    setUxView(0)
-                    setActiveUx(project.uiuxProjects[fileIndex])
-                    return
-                  }
                   if (project.campaignProjects?.[fileIndex]) {
                     setExpandedFolderId(project.id)
                     setActiveStrategy(project.campaignProjects[fileIndex])
+                    return
+                  }
+                  if (project.seoProjects?.[fileIndex]) {
+                    setExpandedFolderId(project.id)
+                    setActiveSeo(project.seoProjects[fileIndex])
+                    return
+                  }
+                  if (project.automationProjects?.[fileIndex]) {
+                    setExpandedFolderId(project.id)
+                    setActiveAutomation(project.automationProjects[fileIndex])
                     return
                   }
                   setSelectedFile({
@@ -996,84 +1117,224 @@ export function TeconzWork() {
           </section>
         ) : null}
 
-        {/* Expanded UI/UX & App Design Projects */}
-        {expandedProject?.uiuxProjects ? (
+        {/* Expanded SEO, GEO & AEO Project Gallery */}
+        {expandedProject?.seoProjects ? (
           <section
             ref={expandedPanelRef}
             data-gf-keep-open="true"
-            aria-labelledby="ux-showcase-heading"
-            className="mt-10 rounded-[22px] border border-white p-3.5 shadow-[0_25px_50px_-30px_rgba(9,39,88,0.26),0_4px_12px_rgba(19,72,130,0.045)] backdrop-blur-2xl sm:mt-12 sm:rounded-[32px] sm:p-8"
-            style={{
-              background:
-                "linear-gradient(125deg, rgba(247, 251, 255, 0.92), rgba(251, 253, 255, 0.93) 65%, rgba(240, 247, 255, 0.88))",
-            }}
+            aria-labelledby="seo-showcase-heading"
+            className="mt-10 rounded-[24px] border border-white/95 bg-[#f5f9ff]/80 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),0_24px_56px_-22px_rgba(45,88,150,0.18)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
           >
-            <div className="flex items-center justify-between gap-3.5 px-1 pb-5 pt-1 sm:px-0.5 sm:pb-6 sm:pt-0">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d6e6fa] pb-4 sm:pb-5">
               <div>
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#165ea3]">
-                  TECONZ &nbsp; / &nbsp; PORTFOLIO
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#075BE5]">
+                  {expandedProject.label} · {expandedProject.seoProjects.length} Projects
                 </p>
                 <h2
-                  id="ux-showcase-heading"
-                  className="text-[clamp(22px,3.4vw,39px)] font-bold leading-[1.08] tracking-[-0.046em] text-[#061f45]"
+                  id="seo-showcase-heading"
+                  className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#08234F] sm:text-[28px]"
                 >
-                  {expandedProject.label}
+                  Search &amp; AI Visibility Systems
                 </h2>
               </div>
               <button
                 type="button"
                 aria-label={`Close ${expandedProject.label} projects`}
                 onClick={() => {
-                  setActiveUx(null)
+                  setEnlargedSeoImage(null)
+                  setActiveSeo(null)
                   setExpandedFolderId(null)
                 }}
-                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#d6e6fa] bg-white text-[#08234F] shadow-sm transition-colors hover:bg-[#eaf3ff] sm:h-10 sm:w-10"
               >
-                <X className="h-5 w-5" strokeWidth={1.8} />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-[22px]">
-              {expandedProject.uiuxProjects.map((item) => (
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {expandedProject.seoProjects.map((item) => (
                 <article
                   key={item.id}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce9f8] bg-white shadow-[0_8px_24px_-16px_rgba(22,55,99,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,57,108,0.22)]"
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dceafa] bg-white/90 shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_16px_38px_-18px_rgba(45,88,150,0.16)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0878F9]/45 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(8,120,249,0.2)]"
                 >
-                  <div
-                    className="relative m-[7px] h-[clamp(330px,92vw,410px)] overflow-hidden rounded-[16px] px-2.5 py-[22px] md:h-[clamp(314px,29vw,380px)]"
-                    style={{ background: item.frameGradient }}
+                  <button
+                    type="button"
+                    aria-label={`View ${item.title} details`}
+                    onClick={(event) => {
+                      strategyTriggerRef.current = event.currentTarget
+                      setActiveSeo(item)
+                    }}
+                    className="relative m-2.5 block aspect-[3/2] w-[calc(100%-1.25rem)] cursor-pointer overflow-hidden rounded-[15px] border border-[#e3effd] bg-[#eff6ff] p-1 transition-colors group-hover:border-[#b8dbff]"
                   >
-                    <UxShot screen={item.screens[0]} />
-                  </div>
-                  <div className="flex flex-1 flex-col items-start px-[21px] pb-[21px] pt-[14px]">
-                    <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
-                      {item.category}
-                    </p>
-                    <h3 className="mb-2 mt-[5px] text-[23px] font-bold leading-[1.1] tracking-[-0.047em] text-[#061f45] md:text-[clamp(19px,1.9vw,25px)]">
+                    <Image
+                      src={item.image}
+                      alt={item.alt}
+                      width={item.imageWidth}
+                      height={item.imageHeight}
+                      unoptimized
+                      loading="lazy"
+                      className="h-full w-full object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                    />
+                  </button>
+
+                  <div className="flex flex-1 flex-col px-5 pb-5 pt-2 text-left">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full border border-[#c7e4ff] bg-[#e7f2ff] px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#075BE5]">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-[20px] font-bold leading-snug tracking-[-0.025em] text-[#08234F]">
                       {item.title}
                     </h3>
-                    <p className="flex-1 text-[15px] leading-[1.47] text-[#394e68]">
-                      {item.summary}
+                    <p className="mt-0.5 text-[13px] font-medium text-[#0878F9]">
+                      {item.subtitle}
                     </p>
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-label={`View ${item.title} project`}
-                      onClick={(event) => {
-                        strategyTriggerRef.current = event.currentTarget
-                        setUxView(0)
-                        setActiveUx(item)
-                      }}
-                      className="group/btn mt-5 flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border-t border-[#e2ecf8] pt-3 text-[14px] font-semibold text-[#095cac] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
-                    >
-                      <span>View project</span>
-                      <span
-                        aria-hidden="true"
-                        className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#e2f1ff] text-[17px] leading-none text-[#095cac] transition-colors duration-200 group-hover/btn:bg-[#095cac] group-hover/btn:text-white"
+
+                    <p className="mt-2.5 flex-1 text-[14px] leading-[1.52] text-[#65748B]">
+                      {item.description}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center rounded-full border border-[#dceafa] bg-[#f5f9ff] px-2.5 py-0.5 text-[11.5px] font-medium text-[#08234F]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 pt-1">
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          strategyTriggerRef.current = event.currentTarget
+                          setActiveSeo(item)
+                        }}
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0878F9] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,91,229,0.45)] transition-all duration-200 hover:bg-[#075BE5] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0878F9]"
                       >
-                        ↗
+                        <span>View Project</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Expanded Automation & Tools Projects */}
+        {expandedProject?.automationProjects ? (
+          <section
+            ref={expandedPanelRef}
+            data-gf-keep-open="true"
+            aria-labelledby="automation-showcase-heading"
+            className="mt-10 rounded-[24px] border border-white/85 bg-white/50 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_56px_-22px_rgba(16,56,142,0.2)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/75 pb-4 sm:pb-5">
+              <div>
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#1048A8]">
+                  {expandedProject.label} · {expandedProject.automationProjects.length} Projects
+                </p>
+                <h2
+                  id="automation-showcase-heading"
+                  className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#020D24] sm:text-[28px]"
+                >
+                  Workflow &amp; Automation Systems
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label={`Close ${expandedProject.label} projects`}
+                onClick={() => {
+                  setEnlargedAutomationImage(null)
+                  setActiveAutomation(null)
+                  setExpandedFolderId(null)
+                }}
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/85 text-[#414c60] shadow-sm transition-colors hover:bg-white hover:text-[#020D24] sm:h-10 sm:w-10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {expandedProject.automationProjects.map((item) => (
+                <article
+                  key={item.id}
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-white/95 bg-white/85 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),0_16px_38px_-18px_rgba(16,56,142,0.18)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0755ff]/35 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(7,85,255,0.22)]"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+                  />
+
+                  <button
+                    type="button"
+                    aria-label={`Enlarge ${item.title} workflow image`}
+                    onClick={(event) => {
+                      strategyTriggerRef.current = event.currentTarget
+                      setEnlargedAutomationImage(item)
+                    }}
+                    className="relative m-2.5 block aspect-video w-[calc(100%-1.25rem)] cursor-zoom-in overflow-hidden rounded-[15px] border border-[#e3edf8] bg-white p-1.5 shadow-[inset_0_1px_2px_rgba(16,56,142,0.04)] transition-colors group-hover:border-[#bfdbfe]"
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.alt}
+                      width={item.imageWidth}
+                      height={item.imageHeight}
+                      unoptimized
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d7e6f9] bg-white/95 text-[#071D42] shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:text-[#0755ff]">
+                      <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
+                    </span>
+                  </button>
+
+                  <div className="flex flex-1 flex-col px-5 pb-5 pt-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full border border-[#cce0ff] bg-[#edf5ff] px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#1048A8]">
+                        {item.category}
                       </span>
-                    </button>
+                    </div>
+
+                    <h3 className="mt-3 text-[19px] font-bold leading-snug tracking-[-0.025em] text-[#020D24]">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 flex-1 text-[14px] leading-[1.52] text-[#414c60]">
+                      {item.description}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center rounded-full border border-[#dce8f8] bg-[#f4f8ff] px-2.5 py-0.5 text-[11.5px] font-medium text-[#1b3a6d]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 pt-1">
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          strategyTriggerRef.current = event.currentTarget
+                          setActiveAutomation(item)
+                        }}
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#071D42] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,29,66,0.5)] transition-all duration-200 hover:bg-[#1048A8] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00D9FF]"
+                      >
+                        <span>View Project</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -1202,180 +1463,402 @@ export function TeconzWork() {
         </div>
       ) : null}
 
-      {/* UI/UX & App Design Project Detail Modal */}
-      {visibleUx ? (
+      {/* SEO, GEO & AEO Project Detail Modal */}
+      {visibleSeo ? (
         <div
           data-gf-keep-open="true"
           onClick={(event) => {
-            if (event.target === event.currentTarget) closeUxModal()
+            if (event.target === event.currentTarget) closeSeoModal()
           }}
-          className="fixed inset-0 z-50 grid place-items-center bg-[#031a36]/58 p-3 backdrop-blur-[7px] sm:p-5"
+          className="fixed inset-0 z-50 grid place-items-center bg-[#08234F]/55 p-3 backdrop-blur-[8px] sm:p-5"
         >
           <div
             ref={modalDialogRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="ux-detail-title"
-            className="relative max-h-[92dvh] w-full max-w-[min(860px,94vw)] overflow-y-auto rounded-[26px] bg-[#f8fbff] text-[#061f45] shadow-[0_16px_40px_rgba(1,29,65,0.18)] max-[820px]:max-w-[min(92vw,500px)]"
+            aria-labelledby="seo-detail-title"
+            className="relative max-h-[92dvh] w-full max-w-[min(900px,95vw)] overflow-y-auto rounded-[24px] border border-white/95 bg-[#f5f9ff] text-[#08234F] shadow-[0_24px_60px_rgba(8,35,79,0.22)] sm:rounded-[28px]"
           >
             <button
               ref={modalCloseButtonRef}
               type="button"
-              aria-label="Close details"
-              onClick={closeUxModal}
-              className="absolute right-[15px] top-[15px] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
+              aria-label="Close SEO project details"
+              onClick={closeSeoModal}
+              className="absolute right-4 top-4 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#d6e6fa] bg-white text-[#08234F] shadow-sm transition-colors hover:bg-[#e7f2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0878F9]"
             >
               <X className="h-5 w-5" strokeWidth={1.8} />
             </button>
 
-            {(() => {
-              const screen = visibleUx.screens[Math.min(uxView, visibleUx.screens.length - 1)]
-              const landscape = screen.viewport
-                ? screen.viewport[2] > screen.viewport[3]
-                : screen.imageWidth > screen.imageHeight
-              return (
-                <div
-                  className={
-                    landscape
-                      ? "block px-5 pb-[22px] pt-[62px] min-[821px]:px-8 min-[821px]:pb-8 min-[821px]:pt-[58px]"
-                      : "block px-5 pb-[22px] pt-[62px] min-[821px]:grid min-[821px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[821px]:gap-[22px] min-[821px]:px-8 min-[821px]:pb-8 min-[821px]:pt-[58px]"
-                  }
+            <div className="p-5 pt-16 sm:p-8 sm:pt-14">
+              <div className="overflow-hidden rounded-[18px] border border-[#dceafa] bg-[#eff6ff] p-2 shadow-sm">
+                <button
+                  type="button"
+                  aria-label={`Enlarge ${visibleSeo.title} showcase artwork`}
+                  onClick={() => setEnlargedSeoImage(visibleSeo)}
+                  className="block aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-[12px] bg-[#eff6ff]"
                 >
-                  <figure className={`m-0 flex min-w-0 flex-col text-center ${landscape ? "gap-2.5" : "gap-[18px]"}`}>
-                    <div
-                      key={`${visibleUx.id}-${uxView}`}
-                      className={`uxs-area ${landscape ? "uxs-area--land" : ""}`}
-                    >
-                      <UxShot screen={screen} bare />
-                    </div>
-                    <div role="group" aria-label="Available views" className="flex justify-center gap-1">
-                      {visibleUx.screens.map((s, i) =>
-                        visibleUx.screens.length > 1 ? (
-                          <button
-                            key={s.label}
-                            type="button"
-                            aria-pressed={i === uxView}
-                            onClick={() => {
-                              setUxView(i)
-                              if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
-                            }}
-                            className={`flex min-h-[44px] cursor-pointer items-center rounded-[24px] px-[11px] text-[13px] font-semibold min-[821px]:px-4 ${
-                              i === uxView ? "bg-[#0b3974] text-white" : "bg-[#e8eff8] text-[#154475]"
-                            }`}
-                          >
-                            {s.label}
-                          </button>
-                        ) : (
-                          <span
-                            key={s.label}
-                            className="flex min-h-[44px] items-center rounded-[24px] bg-[#e8eff8] px-4 text-[13px] font-semibold text-[#154475]"
-                          >
-                            {s.label}
-                          </span>
-                        ),
-                      )}
-                    </div>
-                  </figure>
+                  <Image
+                    src={visibleSeo.image}
+                    alt={visibleSeo.alt}
+                    width={visibleSeo.imageWidth}
+                    height={visibleSeo.imageHeight}
+                    unoptimized
+                    className="h-full w-full object-contain object-center"
+                  />
+                </button>
+              </div>
 
-                  <div className={landscape ? "mt-4" : "mt-6 min-[821px]:mt-0"}>
-                    <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
-                      {visibleUx.category}
-                    </p>
-                    <h2
-                      id="ux-detail-title"
-                      className="mb-2 mt-[5px] text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] min-[821px]:text-[26px]"
-                    >
-                      {visibleUx.title}
-                    </h2>
-                    <h3 className="mb-1.5 mt-4 text-[18px] font-bold leading-[1.3] tracking-[-0.02em]">
-                      {visibleUx.detailTitle}
-                    </h3>
-                    <p className="text-[15px] leading-[1.47] text-[#394e68]">{visibleUx.detail}</p>
-                    <h3 className="mb-1.5 mt-4 text-[18px] font-bold leading-[1.3] tracking-[-0.02em]">
-                      Design details
-                    </h3>
-                    <p className="text-[15px] leading-[1.47] text-[#394e68]">{visibleUx.notes}</p>
-                    <p className="mt-4 border-t border-[#dce5f3] pt-3 text-[12px] leading-[1.5] text-[#52637d]">
-                      {visibleUx.disclosure}
-                    </p>
+              <div className="mt-6 text-left">
+                <span className="inline-flex items-center rounded-full border border-[#c7e4ff] bg-[#e7f2ff] px-3 py-1 text-[12px] font-semibold tracking-[0.02em] text-[#075BE5]">
+                  {visibleSeo.category}
+                </span>
+
+                <h2
+                  id="seo-detail-title"
+                  className="mt-3 text-[24px] font-bold leading-[1.15] tracking-[-0.03em] text-[#08234F] sm:text-[30px]"
+                >
+                  {visibleSeo.title}
+                </h2>
+                <p className="mt-1 text-[15px] font-semibold text-[#0878F9]">
+                  {visibleSeo.subtitle}
+                </p>
+
+                <p className="mt-3 max-w-[74ch] text-[15.5px] leading-[1.6] text-[#65748B]">
+                  {visibleSeo.description}
+                </p>
+
+                <div className="mt-6">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#415776]">
+                    Key Features
+                  </p>
+                  <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {visibleSeo.features.map((feature) => (
+                      <li
+                        key={feature}
+                        className="flex items-center gap-2 rounded-[12px] border border-[#dceafa] bg-white px-3.5 py-2.5 text-[13.5px] font-medium text-[#08234F]"
+                      >
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0878F9]" strokeWidth={2} />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-6">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#415776]">
+                    Capabilities &amp; Tags
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {visibleSeo.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center rounded-full border border-[#d4e5f9] bg-white px-3 py-1 text-[12.5px] font-medium text-[#08234F] shadow-[0_2px_8px_-4px_rgba(8,35,79,0.1)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   </div>
                 </div>
-              )
-            })()}
+
+                <div className="mt-6 flex items-center justify-end border-t border-[#e1ebf8] pt-5">
+                  <button
+                    type="button"
+                    onClick={closeSeoModal}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] bg-[#0878F9] px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#075BE5]"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* SEO, GEO & AEO Fullscreen Lightbox */}
+      {visibleSeoLightbox ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setEnlargedSeoImage(null)
+            }
+          }}
+          className="fixed inset-0 z-[60] grid place-items-center bg-[#08234F]/80 p-3 backdrop-blur-md sm:p-6"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${visibleSeoLightbox.title} enlarged artwork`}
+            className="relative flex max-h-[94dvh] w-full max-w-[1120px] flex-col overflow-hidden rounded-[22px] border border-white/90 bg-white p-3 shadow-[0_28px_72px_rgba(8,35,79,0.4)] sm:p-5"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+              <div className="min-w-0 text-left">
+                <p className="truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#075BE5]">
+                  {visibleSeoLightbox.category}
+                </p>
+                <p className="truncate text-[16px] font-bold text-[#08234F] sm:text-[18px]">
+                  {visibleSeoLightbox.title} — {visibleSeoLightbox.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close enlarged SEO image"
+                onClick={() => setEnlargedSeoImage(null)}
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e6fa] bg-[#f5f9ff] text-[#08234F] transition-colors hover:bg-[#e7f2ff]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+            </div>
+            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[14px] border border-[#e3effd] bg-[#eff6ff]">
+              <Image
+                src={visibleSeoLightbox.image}
+                alt={visibleSeoLightbox.alt}
+                width={visibleSeoLightbox.imageWidth}
+                height={visibleSeoLightbox.imageHeight}
+                unoptimized
+                className="h-full w-full object-contain object-center"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Automation & Tools Detailed Project Modal */}
+      {visibleAutomation ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeAutomationModal()
+          }}
+          className="fixed inset-0 z-50 grid place-items-center bg-[#020D24]/65 p-3 backdrop-blur-[8px] sm:p-5"
+        >
+          <div
+            ref={modalDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="automation-detail-title"
+            className="relative max-h-[92dvh] w-full max-w-[min(920px,95vw)] overflow-y-auto rounded-[24px] border border-white/90 bg-[#f8fbff] text-[#020D24] shadow-[0_24px_60px_rgba(2,13,36,0.28)] sm:rounded-[28px]"
+          >
+            <button
+              ref={modalCloseButtonRef}
+              type="button"
+              aria-label="Close project details"
+              onClick={closeAutomationModal}
+              className="absolute right-4 top-4 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#071D42] shadow-sm transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1048A8]"
+            >
+              <X className="h-5 w-5" strokeWidth={1.8} />
+            </button>
+
+            <div className="p-5 pt-16 sm:p-8 sm:pt-14">
+              <div className="overflow-hidden rounded-[18px] border border-[#dce8f8] bg-white p-2 shadow-sm">
+                <button
+                  type="button"
+                  aria-label={`Enlarge ${visibleAutomation.title} workflow diagram`}
+                  onClick={() => setEnlargedAutomationImage(visibleAutomation)}
+                  className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden rounded-[12px] bg-white"
+                >
+                  <Image
+                    src={visibleAutomation.image}
+                    alt={visibleAutomation.alt}
+                    width={visibleAutomation.imageWidth}
+                    height={visibleAutomation.imageHeight}
+                    unoptimized
+                    className="h-full w-full object-contain"
+                  />
+                  <span className="absolute bottom-3 right-3 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#d7e6f9] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#071D42] shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:text-[#0755ff]">
+                    <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
+                    <span>Enlarge Diagram</span>
+                  </span>
+                </button>
+              </div>
+
+              <div className="mt-6">
+                <span className="inline-flex items-center rounded-full border border-[#cce0ff] bg-[#edf5ff] px-3 py-1 text-[12px] font-semibold tracking-[0.02em] text-[#1048A8]">
+                  {visibleAutomation.category}
+                </span>
+
+                <h2
+                  id="automation-detail-title"
+                  className="mt-3 text-[24px] font-bold leading-[1.15] tracking-[-0.03em] text-[#020D24] sm:text-[30px]"
+                >
+                  {visibleAutomation.title}
+                </h2>
+
+                <p className="mt-3 max-w-[74ch] text-[15.5px] leading-[1.6] text-[#394e68]">
+                  {visibleAutomation.description}
+                </p>
+
+                <div className="mt-5">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#415776]">
+                    Technology Stack
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {visibleAutomation.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center rounded-full border border-[#d4e3f7] bg-white px-3 py-1 text-[12.5px] font-medium text-[#071D42] shadow-[0_2px_8px_-4px_rgba(7,29,66,0.12)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#e1ebf8] pt-5">
+                  <button
+                    type="button"
+                    onClick={closeAutomationModal}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] bg-[#071D42] px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1048A8]"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Fullscreen Workflow Image Lightbox */}
+      {visibleAutomationLightbox ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setEnlargedAutomationImage(null)
+            }
+          }}
+          className="fixed inset-0 z-[60] grid place-items-center bg-[#020D24]/82 p-3 backdrop-blur-md sm:p-6"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${visibleAutomationLightbox.title} full workflow diagram`}
+            className="relative flex max-h-[94dvh] w-full max-w-[1160px] flex-col overflow-hidden rounded-[22px] border border-white/80 bg-white p-3 shadow-[0_28px_72px_rgba(2,13,36,0.45)] sm:p-5"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#1048A8]">
+                  {visibleAutomationLightbox.category}
+                </p>
+                <p className="truncate text-[16px] font-bold text-[#020D24] sm:text-[18px]">
+                  {visibleAutomationLightbox.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close enlarged workflow image"
+                onClick={() => setEnlargedAutomationImage(null)}
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e4f5] bg-[#f4f8ff] text-[#071D42] transition-colors hover:bg-[#e5f0ff]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+            </div>
+            <div className="relative aspect-video w-full overflow-hidden rounded-[14px] border border-[#e3edf8] bg-white">
+              <Image
+                src={visibleAutomationLightbox.image}
+                alt={visibleAutomationLightbox.alt}
+                width={visibleAutomationLightbox.imageWidth}
+                height={visibleAutomationLightbox.imageHeight}
+                unoptimized
+                className="h-full w-full object-contain"
+              />
+            </div>
           </div>
         </div>
       ) : null}
 
       <style>{`
-        .uxs-area {
-          display: grid;
-          place-items: center;
-          width: 100%;
-          height: clamp(300px, 52svh, 470px);
-          container-type: size;
+        .gf-root.teconz-folder--seo-geo-aeo .gf-back {
+          background:
+            radial-gradient(ellipse 85% 60% at 75% 15%, #EFF7FF 0%, rgba(231, 242, 255, 0) 68%),
+            linear-gradient(170deg, #D5EAFF 0%, #B8DBFF 52%, #C7E4FF 100%);
         }
-        .uxs-area--land { height: min(50vw, 245px); }
-        @media (min-width: 821px) {
-          .uxs-area { height: clamp(312px, 61vh, 560px); }
-          .uxs-area--land { height: min(35vh, 318px); }
-        }
-        .uxs-card { width: 100%; height: 100%; container-type: size; display: grid; place-items: center; }
-        .uxs-screen {
-          display: block;
-          overflow: hidden;
-          position: relative;
-          width: min(98cqw, calc(99cqh * var(--ratio)));
-          aspect-ratio: var(--ratio);
-          border-radius: 7.5% / 3.5%;
-          background: #151d29;
-          box-shadow: 0 0 0 2px #132239, 0 0 0 4px #a4b2c7, 0 0 0 5px #f4f9ff, 0 17px 25px -5px rgba(2, 23, 53, 0.28);
-        }
-        .uxs-screen--land { border-radius: 10px; box-shadow: 0 3px 15px rgba(9, 41, 85, 0.21); }
-        .uxs-screen img { display: block; position: absolute; max-width: none; max-height: none; object-fit: fill; border-radius: 0; box-shadow: none; }
-        .teconz-folder--fintech-platform .gf-back {
-          background: #d8e8f7;
-        }
-        .teconz-folder--fintech-platform .gf-back::before {
+        .gf-root.teconz-folder--seo-geo-aeo .gf-back::before {
           content: "";
           position: absolute;
-          inset: 0 0 auto 0;
-          width: 100%;
-          height: 40%;
-          background: #d8e8f7 url('/images/portfolio/ui-ux-app-design/04-ui-controls.webp') center top / 100% 100% no-repeat;
+          left: 16px;
+          top: 39px;
+          width: 116px;
+          height: 31px;
+          background: url('/images/portfolio/seo/seo-search-bar.svg') center / contain no-repeat;
           pointer-events: none;
         }
-        .teconz-folder--fintech-platform .gf-back-sheen { display: none; }
-        .teconz-folder--fintech-platform .gf-tint {
+        .gf-root.teconz-folder--seo-geo-aeo .gf-back::after {
+          content: "";
+          position: absolute;
+          right: 17px;
+          top: 4px;
+          width: 112px;
+          height: 112px;
           background:
-            radial-gradient(ellipse 74% 49% at 5% 28%, rgba(194, 214, 235, 0.75), transparent 88%),
-            radial-gradient(ellipse 59% 47% at 100% 44%, rgba(188, 213, 236, 0.77), transparent 94%),
-            linear-gradient(145deg, #d0dae6 19%, #f7fbff 45%, #fff 61%, #edf3fa 89%, #fbfdff);
+            url('/images/portfolio/seo/seo-folder-magnifier.webp') center / contain no-repeat,
+            radial-gradient(ellipse 75% 32% at 50% 88%, rgba(7, 91, 229, 0.22) 0%, rgba(7, 91, 229, 0) 72%);
+          filter: drop-shadow(0 8px 14px rgba(7, 91, 229, 0.16));
+          pointer-events: none;
         }
-        .teconz-folder--fintech-platform .gf-front-rim path { stroke: #ffffff; }
-        .teconz-folder--fintech-platform .gf-label {
+        .gf-root.teconz-folder--seo-geo-aeo .gf-back-sheen {
+          display: none;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-back-rim path {
+          stroke: rgba(255, 255, 255, 0.9);
+          stroke-width: 1.4;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-front-rim path {
+          stroke: rgba(255, 255, 255, 0.96);
+          stroke-width: 2.2;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-label {
           left: 29px;
           bottom: 32px;
-          max-width: 220px;
+          max-width: 224px;
           align-items: center;
-          gap: 6px;
+          gap: 5px;
         }
-        .teconz-folder--fintech-platform .gf-title {
-          color: #0a2345;
+        .gf-root.teconz-folder--seo-geo-aeo .gf-title {
+          color: #08234F;
           font-weight: 700;
           letter-spacing: -0.025em;
           white-space: nowrap;
           overflow: visible;
           text-overflow: clip;
         }
-        .teconz-folder--fintech-platform .gf-meta { color: #455d79; font-weight: 600; text-align: center; }
-        .teconz-folder--fintech-platform .gf-key--more {
-          color: #112847;
-          background: linear-gradient(145deg, #fff 8%, #f5f9ff 44%, #d9e4f0 90%);
+        .gf-root.teconz-folder--seo-geo-aeo .gf-meta {
+          color: #65748B;
+          font-weight: 600;
+          text-align: center;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-sheet--art {
+          background: #eaf3ff;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-sheet-art {
+          object-fit: contain;
+          object-position: center bottom;
+          background: #eaf3ff;
+          padding-top: 26px;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-sheet--art::after {
+          background: linear-gradient(180deg, rgba(245, 249, 255, 0.94) 0%, rgba(245, 249, 255, 0) 28%);
+          box-shadow: inset 0 0 0 1px rgba(199, 228, 255, 0.85);
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-sheet--art .gf-sheet-name {
+          color: #08234F;
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-sheet--art .gf-sheet-meta {
+          color: #075BE5;
+        }
+        .gf-root[data-tone].teconz-folder--seo-geo-aeo .gf-key--more {
+          color: #08234F;
+          background: linear-gradient(145deg, #FFFFFF 8%, #F5F9FF 48%, #E1ECF8 96%);
           box-shadow:
-            inset 0 1.7px 2.4px #fff,
-            inset 0 -1.2px 2px rgba(87, 111, 146, 0.1),
-            0 6px 14.6px rgba(25, 49, 77, 0.18),
-            0 1px 1.7px rgba(25, 44, 67, 0.19);
+            inset 0 1.8px 2.4px rgba(255, 255, 255, 1),
+            inset 0 -1.5px 2.4px rgba(101, 116, 139, 0.14),
+            0 8px 18px -4px rgba(45, 88, 150, 0.22),
+            0 0 0 1px rgba(255, 255, 255, 0.92);
+        }
+        .gf-root.teconz-folder--seo-geo-aeo .gf-shadow {
+          background: rgba(45, 88, 150, 0.2);
         }
         .teconz-folder--web-commerce .gf-back {
           background-color: #cbe5ff;
@@ -1412,17 +1895,17 @@ export function TeconzWork() {
           stroke: #ffffff;
         }
         .teconz-folder--marketing-creative .gf-label {
-          left: 29px;
-          top: 45px;
+          left: 28px;
+          top: auto;
           right: auto;
-          bottom: auto;
-          max-width: 284px;
+          bottom: 32px;
+          max-width: 222px;
           align-items: center;
-          gap: 6px;
+          gap: 5px;
         }
         .teconz-folder--marketing-creative .gf-title {
           color: #061f45;
-          font-size: 17.8px;
+          font-size: 16.5px;
           font-weight: 700;
           letter-spacing: -0.025em;
           white-space: nowrap;
@@ -1444,6 +1927,89 @@ export function TeconzWork() {
         }
         .teconz-folder--marketing-creative .gf-shadow {
           background: rgba(25, 58, 108, 0.22);
+        }
+        .teconz-folder--cloud-automation .gf-back {
+          background: #020D24;
+        }
+        .teconz-folder--cloud-automation .gf-back::before {
+          content: "";
+          position: absolute;
+          inset: 0 0 auto 0;
+          width: 100%;
+          height: 40%;
+          background: #020D24 url('/images/portfolio/automation-tools/automation-tools-tab.webp') center top / 100% 100% no-repeat;
+          pointer-events: none;
+        }
+        .teconz-folder--cloud-automation .gf-back-sheen {
+          display: none;
+        }
+        .teconz-folder--cloud-automation .gf-back-rim path {
+          stroke: rgba(0, 217, 255, 0.34);
+        }
+        .teconz-folder--cloud-automation .gf-tint {
+          background:
+            radial-gradient(ellipse 68% 44% at 18% 8%, rgba(0, 217, 255, 0.22), transparent 72%),
+            radial-gradient(ellipse 62% 46% at 86% 14%, rgba(16, 72, 168, 0.44), transparent 76%),
+            linear-gradient(180deg, rgba(16, 72, 168, 0.32) 0%, rgba(7, 29, 66, 0.8) 46%, rgba(2, 13, 36, 0.96) 100%);
+        }
+        .teconz-folder--cloud-automation .gf-spec {
+          mix-blend-mode: screen;
+          opacity: 0.28;
+          background: radial-gradient(240px 180px at calc(50% + var(--gf-px) * 46%) calc(26% + var(--gf-py) * 38%), rgba(0, 217, 255, 0.42), rgba(0, 217, 255, 0) 70%);
+        }
+        .teconz-folder--cloud-automation .gf-front-rim {
+          opacity: 0.82;
+        }
+        .teconz-folder--cloud-automation .gf-front-rim path {
+          stroke: rgba(0, 217, 255, 0.62);
+        }
+        .teconz-folder--cloud-automation .gf-label {
+          left: 29px;
+          bottom: 32px;
+          max-width: 224px;
+        }
+        .teconz-folder--cloud-automation .gf-title {
+          color: #FFFFFF;
+          font-weight: 700;
+          letter-spacing: -0.022em;
+          white-space: nowrap;
+          overflow: visible;
+          text-overflow: clip;
+        }
+        .teconz-folder--cloud-automation .gf-meta {
+          color: rgba(212, 243, 255, 0.82);
+          font-weight: 600;
+        }
+        .teconz-folder--cloud-automation .gf-sheet--art {
+          background: #ffffff;
+        }
+        .teconz-folder--cloud-automation .gf-sheet-art {
+          object-fit: contain;
+          object-position: center bottom;
+          background: #ffffff;
+          padding-top: 26px;
+        }
+        .teconz-folder--cloud-automation .gf-sheet--art::after {
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 28%);
+          box-shadow: inset 0 0 0 1px rgba(0, 217, 255, 0.25);
+        }
+        .teconz-folder--cloud-automation .gf-sheet--art .gf-sheet-name {
+          color: #020D24;
+        }
+        .teconz-folder--cloud-automation .gf-sheet--art .gf-sheet-meta {
+          color: #1048A8;
+        }
+        .teconz-folder--cloud-automation .gf-key--more {
+          color: #071D42;
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 6%, rgba(226, 238, 250, 0.9) 52%, rgba(190, 212, 238, 0.86) 100%);
+          box-shadow:
+            inset 0 1.6px 2.2px rgba(255, 255, 255, 0.98),
+            inset 0 -1.4px 2.4px rgba(16, 72, 168, 0.16),
+            0 8px 18px -4px rgba(2, 13, 36, 0.45),
+            0 0 0 1px rgba(255, 255, 255, 0.65);
+        }
+        .teconz-folder--cloud-automation .gf-shadow {
+          background: rgba(2, 13, 36, 0.34);
         }
       `}</style>
       <TeconzFooter />

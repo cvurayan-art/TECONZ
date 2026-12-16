@@ -554,7 +554,6 @@ export default function GlassFolder({
   action = "add",
   onAdd,
   onFilesChange,
-  menu = [],
   labelPlacement = "bottom-left",
   open: openProp,
   defaultOpen = false,
@@ -571,7 +570,6 @@ export default function GlassFolder({
   const filesRef = React.useRef<HTMLDivElement>(null)
   const hitRef = React.useRef<HTMLButtonElement>(null)
   const keyRef = React.useRef<HTMLButtonElement>(null)
-  const menuRef = React.useRef<HTMLDivElement>(null)
 
   const [entries, setEntries] = React.useState(() =>
     initialFiles.map((file, i) => ({ id: i, file })),
@@ -589,7 +587,6 @@ export default function GlassFolder({
     },
     [openProp, onOpenChange],
   )
-  const [menuOpen, setMenuOpen] = React.useState(false)
   const [entered, setEntered] = React.useState(!appear)
 
   const k = width / W
@@ -660,23 +657,17 @@ export default function GlassFolder({
     filesRef.current?.toggleAttribute("inert", !open)
   }, [open])
 
-  // ---- Escape and a press outside close whatever is open ------------------
+  // ---- Escape and a press outside close an open folder --------------------
   React.useEffect(() => {
-    if (!open && !menuOpen) return
+    if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return
-      if (menuOpen) {
-        setMenuOpen(false)
-        keyRef.current?.focus()
-      } else {
-        setOpen(false)
-        hitRef.current?.focus()
-      }
+      setOpen(false)
+      hitRef.current?.focus()
     }
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node
-      if (menuOpen && !menuRef.current?.contains(t) && !keyRef.current?.contains(t)) setMenuOpen(false)
-      if (open && !menuOpen && !rootRef.current?.contains(t) && !(t instanceof Element && t.closest("[data-gf-keep-open]"))) setOpen(false)
+      if (!rootRef.current?.contains(t) && !(t instanceof Element && t.closest("[data-gf-keep-open]"))) setOpen(false)
     }
     document.addEventListener("keydown", onKey)
     document.addEventListener("pointerdown", onDown)
@@ -684,12 +675,7 @@ export default function GlassFolder({
       document.removeEventListener("keydown", onKey)
       document.removeEventListener("pointerdown", onDown)
     }
-  }, [open, menuOpen, setOpen])
-
-  // focus the first menu item when the menu opens
-  React.useEffect(() => {
-    if (menuOpen) menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus()
-  }, [menuOpen])
+  }, [open, setOpen])
 
   const addFile = () => {
     const currentFiles = entries.map((e) => e.file)
@@ -701,25 +687,6 @@ export default function GlassFolder({
     setDropped(id)
     setBump((b) => b + 1)
     onFilesChange?.(nextEntries.map((e) => e.file))
-  }
-
-  const menuItems: FolderMenuItem[] = [
-    { label: open ? "Close folder" : "Open folder", onSelect: () => setOpen(!open) },
-    ...menu,
-  ]
-
-  const onMenuKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])
-    const at = items.indexOf(document.activeElement as HTMLElement)
-    const go = (i: number) => {
-      e.preventDefault()
-      items[(i + items.length) % items.length]?.focus()
-    }
-    if (e.key === "ArrowDown") go(at + 1)
-    else if (e.key === "ArrowUp") go(at - 1)
-    else if (e.key === "Home") go(0)
-    else if (e.key === "End") go(items.length - 1)
-    else if (e.key === "Tab") setMenuOpen(false)
   }
 
   // the newest files sit at the front of the stack, nearest the glass
@@ -795,7 +762,6 @@ export default function GlassFolder({
               aria-expanded={open}
               aria-label={(open ? "Close " : "Open ") + label + ", " + count + (count === 1 ? " item" : " items")}
               onClick={() => {
-                setMenuOpen(false)
                 setOpen(!open)
               }}
             />
@@ -877,59 +843,26 @@ export default function GlassFolder({
             })}
           </div>
 
-          {action !== "none" ? (
+          {action === "add" ? (
             <button
               ref={keyRef}
               type="button"
-              className={"gf-key gf-key--" + action}
-              aria-label={action === "add" ? "Add a file to " + label : "More options for " + label}
-              aria-haspopup={action === "more" ? "menu" : undefined}
-              aria-expanded={action === "more" ? menuOpen : undefined}
-              aria-controls={action === "more" ? "gf-menu-" + uid : undefined}
-              onClick={() => (action === "add" ? addFile() : setMenuOpen((m) => !m))}
+              className="gf-key gf-key--add"
+              aria-label={"Add a file to " + label}
+              onClick={addFile}
             >
-              {action === "add" ? (
-                <svg key={bump} className="gf-glyph gf-glyph--plus" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 4.5v15M4.5 12h15" />
-                </svg>
-              ) : (
-                <svg className="gf-glyph gf-glyph--more" viewBox="0 0 30 12" aria-hidden="true">
-                  <rect x="1" y="1.5" width="8" height="9" rx="3.4" />
-                  <rect x="11" y="1.5" width="8" height="9" rx="3.4" />
-                  <rect x="21" y="1.5" width="8" height="9" rx="3.4" />
-                </svg>
-              )}
+              <svg key={bump} className="gf-glyph gf-glyph--plus" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4.5v15M4.5 12h15" />
+              </svg>
             </button>
-          ) : null}
-
-          {action === "more" ? (
-            <div
-              ref={menuRef}
-              id={"gf-menu-" + uid}
-              role="menu"
-              aria-label={label + " options"}
-              className="gf-menu"
-              data-open={menuOpen || undefined}
-              onKeyDown={onMenuKey}
-            >
-              {menuItems.map((item, i) => (
-                <button
-                  key={item.label + i}
-                  type="button"
-                  role="menuitem"
-                  tabIndex={menuOpen ? -1 : undefined}
-                  disabled={!menuOpen}
-                  className={"gf-menu-item" + (item.danger ? " gf-menu-item--danger" : "")}
-                  onClick={() => {
-                    setMenuOpen(false)
-                    keyRef.current?.focus()
-                    item.onSelect?.()
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+          ) : action === "more" ? (
+            <span className="gf-key gf-key--more" aria-hidden="true" style={{ cursor: "default" }}>
+              <svg className="gf-glyph gf-glyph--more" viewBox="0 0 30 12" aria-hidden="true">
+                <rect x="1" y="1.5" width="8" height="9" rx="3.4" />
+                <rect x="11" y="1.5" width="8" height="9" rx="3.4" />
+                <rect x="21" y="1.5" width="8" height="9" rx="3.4" />
+              </svg>
+            </span>
           ) : null}
         </div>
       </div>
