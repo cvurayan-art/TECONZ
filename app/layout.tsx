@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
-import { TeconzHeader } from "@/components/teconz-header";
+import { TeconzHeader } from "@/components/layout/Header/Header";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TeconzServices } from "@/components/teconz-services";
+import { TeconzServices } from "@/components/services/TeconzServices/TeconzServices";
 
 export const metadata: Metadata = {
   title: "Services — TECONZ",

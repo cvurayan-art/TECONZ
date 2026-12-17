@@ -1,9 +1,9 @@
-import { TeconzHero } from "@/components/teconz-hero";
-import ServicesExplorer from "@/components/ServicesExplorer";
-import ProcessAI from "@/components/ProcessAI";
-import WhyTeconz from "@/components/WhyTeconz";
-import StudioSection from "@/components/StudioSection";
-import ContactSection from "@/components/ContactSection";
+import { TeconzHero } from "@/components/home/Hero/Hero";
+import ServicesExplorer from "@/components/home/ServicesExplorer/ServicesExplorer";
+import ProcessAI from "@/components/home/ProcessAI/ProcessAI";
+import WhyTeconz from "@/components/home/WhyTeconz/WhyTeconz";
+import StudioSection from "@/components/home/StudioSection/StudioSection";
+import ContactSection from "@/components/home/ContactSection/ContactSection";
 
 export default function Home() {
   return (
