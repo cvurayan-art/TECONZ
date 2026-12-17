@@ -126,6 +126,8 @@
   }
   html {
     @apply font-sans;
+    background-color: #dce9fa;
+    overflow-y: scroll;
   }
 }
 
