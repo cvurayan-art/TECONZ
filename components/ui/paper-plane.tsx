@@ -708,6 +708,7 @@ export function PaperPlane({
     () => "\u00A0",
   );
   const [phase, setPhase] = React.useState("write" as Phase);
+  const [sending, setSending] = React.useState(false);
   const [data, setData] = React.useState({ name: "", email: "", message: "" } as PaperPlaneData);
   const [err, setErr] = React.useState("");
   const [shake, setShake] = React.useState(0);
@@ -718,20 +719,36 @@ export function PaperPlane({
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending || phase === "folding") return;
     if (!data.message.trim()) {
       setErr("Write a few words first.");
       setShake((s) => s + 1);
       return;
     }
-    if (!/^\S+@\S+\.\S+$/.test(data.email)) {
+    if (!/^\S+@\S+\.\S+$/.test(data.email.trim())) {
       setErr("Add an email so the reply can find you.");
       setShake((s) => s + 1);
       return;
     }
     setErr("");
+    if (onSubmit) {
+      setSending(true);
+      try {
+        await onSubmit(data);
+      } catch (error) {
+        const msg =
+          error instanceof Error && error.message
+            ? error.message
+            : "Could not send message. Please try again.";
+        setErr(msg);
+        setShake((s) => s + 1);
+        setSending(false);
+        return;
+      }
+      setSending(false);
+    }
     const card = cardRef.current;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    Promise.resolve(onSubmit?.(data)).catch(() => { });
     if (!card || reduced) {
       setPhase("sent");
       return;
@@ -845,8 +862,8 @@ export function PaperPlane({
               <span className="pp-err" role="alert">
                 {err}
               </span>
-              <button type="submit" className="pp-send" disabled={phase === "folding"}>
-                Fold &amp; send
+              <button type="submit" className="pp-send" disabled={sending || phase === "folding"}>
+                {sending ? "Sending…" : "Fold & send"}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
                   <path d="M2.5 11.5L21 3.5l-6 17-3.6-6.8z" />
                   <path d="M11.4 13.7L21 3.5" />

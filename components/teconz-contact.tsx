@@ -2,14 +2,16 @@
 
 import * as React from "react";
 import { Clock, Mail, Sparkles } from "lucide-react";
-import { PaperPlane } from "@/components/ui/paper-plane";
+import { PaperPlane, type PaperPlaneData } from "@/components/ui/paper-plane";
 import { TeconzFooter } from "@/components/teconz-footer";
+
+const CONTACT_EMAIL = "contact@teconz.com";
 
 const CONTACT_DETAILS = [
   {
     label: "Direct Email",
-    value: "hello@teconz.com",
-    href: "mailto:hello@teconz.com",
+    value: CONTACT_EMAIL,
+    href: `mailto:${CONTACT_EMAIL}`,
     icon: Mail,
   },
   {
@@ -23,6 +25,57 @@ const CONTACT_DETAILS = [
     icon: Sparkles,
   },
 ] as const;
+
+async function submitRelayRequest(endpoint: string, body: Record<string, string>) {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  const payload = (await response.json().catch(() => null)) as
+    | { success?: boolean | string; message?: string }
+    | null;
+
+  if (!response.ok || (payload?.success !== true && payload?.success !== "true")) {
+    throw new Error(
+      payload?.message || `Unable to send to ${CONTACT_EMAIL}. Please try again.`,
+    );
+  }
+}
+
+async function sendContactInquiry(data: PaperPlaneData): Promise<void> {
+  const senderName = data.name.trim() || "Website Visitor";
+  const senderEmail = data.email.trim();
+  const senderMessage = data.message.trim();
+  const web3FormsKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+
+  if (web3FormsKey) {
+    await submitRelayRequest("https://api.web3forms.com/submit", {
+      access_key: web3FormsKey,
+      subject: `New Inquiry from ${senderName} — TECONZ`,
+      from_name: "TECONZ Contact Form",
+      name: senderName,
+      email: senderEmail,
+      replyto: senderEmail,
+      message: senderMessage,
+    });
+    return;
+  }
+
+  await submitRelayRequest(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+    name: senderName,
+    email: senderEmail,
+    message: senderMessage,
+    _subject: `New Inquiry from ${senderName} — TECONZ`,
+    _replyto: senderEmail,
+    _template: "table",
+    _captcha: "false",
+  });
+}
 
 export function TeconzContact() {
   return (
@@ -133,7 +186,7 @@ export function TeconzContact() {
               <PaperPlane
                 to="TECONZ"
                 watermark={false}
-                onSubmit={(d) => console.log("letter", d)}
+                onSubmit={sendContactInquiry}
               />
             </div>
           </div>
