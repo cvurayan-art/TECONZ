@@ -1,6 +1,6 @@
 import { TeconzHero } from "@/components/home/Hero/Hero";
 import ServicesExplorer from "@/components/home/ServicesExplorer/ServicesExplorer";
-import ProcessAI from "@/components/home/ProcessAI/ProcessAI";
+import TeconzProcess from "@/components/TeconzProcess";
 import WhyTeconz from "@/components/home/WhyTeconz/WhyTeconz";
 import StudioSection from "@/components/home/StudioSection/StudioSection";
 import ContactSection from "@/components/home/ContactSection/ContactSection";
@@ -11,7 +11,9 @@ export default function Home() {
       <TeconzHero />
       <ServicesExplorer />
       <WhyTeconz />
-      <ProcessAI />
+      <section id="process" className="w-full bg-[#e8f0fd]">
+        <TeconzProcess />
+      </section>
       <StudioSection />
       <ContactSection />
     </>
