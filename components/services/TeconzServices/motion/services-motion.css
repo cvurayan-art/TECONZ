@@ -1,0 +1,68 @@
+/* Additional motion hooks only. Existing layout and colours stay in the app. */
+[data-tc-services] [data-accent] { display: inline-block }
+[data-tc-services] [role="tablist"] {
+  position: relative;
+  isolation: isolate;
+}
+[data-tc-services] [data-slider] {
+  display: block;
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: -1;
+  transform-origin: center;
+  border-radius: var(--tc-tab-radius, 13px);
+  background: var(--tc-tab-fill, linear-gradient(120deg, #0064ff, #0049ed));
+  box-shadow: inset 0 1px 1px #ffffff82, 0 6px 12px -6px #005effaa;
+}
+[data-tc-services] [role="tablist"][data-has-slider] > [role="tab"][aria-selected="true"] {
+  background: transparent;
+  box-shadow: none;
+  color: white;
+}
+[data-tc-services] [data-art] {
+  position: relative;
+  isolation: isolate;
+  line-height: 0;
+}
+[data-tc-services] [data-art] img {display: block}
+[data-tc-services] [data-step] { position: relative }
+[data-tc-services] [data-rule] {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 5%;
+  width: 90%;
+  height: 2px;
+  border-radius: 6px;
+  opacity: 0;
+  transform-origin: left;
+  background: linear-gradient(90deg, #96ccff, #0755ff, #66daff);
+  box-shadow: 0 0 14px #005aff70;
+}
+[data-tc-services] [data-check],
+[data-tc-services] [data-step-icon] { display: inline-flex }
+[data-tc-services] [data-zoom] { z-index: 2 }
+@media (prefers-reduced-motion: no-preference) {
+  [data-tc-services] [role="tab"] {transition: color .14s ease}
+  [data-tc-services] [role="tab"][aria-selected="true"] {transition-delay: .11s}
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-tc-services] :is([data-step], [data-cta], [data-final]) {
+    transition: transform .24s ease, box-shadow .25s ease;
+  }
+  [data-tc-services] :is([data-cta], [data-final], [data-step-icon], [data-project-link], [role="tab"]) svg {
+    transition: transform .27s ease;
+  }
+  [data-tc-services] [data-step]:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 25px -14px #2458a140;
+  }
+  [data-tc-services] [data-step]:hover [data-step-icon] svg {transform: rotate(-17deg) scale(1.17)}
+  [data-tc-services] [role="tab"]:hover svg {transform: translateY(-1.5px) scale(1.12)}
+  [data-tc-services] :is([data-cta], [data-final]):hover {transform: translateY(-2px)}
+  [data-tc-services] :is([data-cta], [data-final]):hover svg {transform: translateX(3px)}
+  [data-tc-services] [data-project-link]:hover svg {transform: translate(2px, -2px)}
+}

@@ -2,7 +2,7 @@ import * as React from "react"
 import Link from "next/link"
 import { TC_C_PATH, TC_T_PATH } from "@/components/shared/Logo/TeconzLogo"
 
-export function TeconzFooter() {
+export function TeconzFooter({ prefetchHome }: { prefetchHome?: boolean } = {}) {
   const gradId = `teconzFooterLogoGrad-${React.useId().replace(/:/g, "")}`
 
   return (
@@ -15,6 +15,7 @@ export function TeconzFooter() {
       <div className="mx-auto flex w-[calc(100%-40px)] max-w-[1464px] flex-wrap items-center justify-between gap-6 min-[701px]:w-[88%] min-[1001px]:w-[76.2%]">
         <Link
           href="/"
+          prefetch={prefetchHome}
           aria-label="TECONZ Home"
           className="group inline-flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a6c6ff]"
         >

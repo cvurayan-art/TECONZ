@@ -1,9 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { Clock, Mail, Sparkles } from "lucide-react";
 import { PaperPlane, type PaperPlaneData } from "@/components/shared/PaperPlane/PaperPlane";
 import { TeconzFooter } from "@/components/layout/Footer/Footer";
+import {
+  parseServiceSlug,
+  SERVICE_LABELS,
+  type ServiceSlug,
+} from "@/data/services/services";
 
 const CONTACT_EMAIL = "contact@teconz.com";
 
@@ -53,16 +59,23 @@ async function sendContactInquiry(data: PaperPlaneData): Promise<void> {
   const senderEmail = data.email.trim();
   const senderPhone = data.phone.trim();
   const senderMessage = data.message.trim();
+  const serviceLabel =
+    data.service && data.service in SERVICE_LABELS
+      ? SERVICE_LABELS[data.service]
+      : "";
   const web3FormsKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
 
   if (web3FormsKey) {
     await submitRelayRequest("https://api.web3forms.com/submit", {
       access_key: web3FormsKey,
-      subject: `New Inquiry from ${senderName} — TECONZ`,
+      subject: serviceLabel
+        ? `New ${serviceLabel} Inquiry from ${senderName} — TECONZ`
+        : `New Inquiry from ${senderName} — TECONZ`,
       from_name: "TECONZ Contact Form",
       name: senderName,
       email: senderEmail,
       phone: senderPhone,
+      ...(serviceLabel ? { service: serviceLabel } : {}),
       replyto: senderEmail,
       message: senderMessage,
     });
@@ -73,15 +86,35 @@ async function sendContactInquiry(data: PaperPlaneData): Promise<void> {
     name: senderName,
     email: senderEmail,
     phone: senderPhone,
+    ...(serviceLabel ? { service: serviceLabel } : {}),
     message: senderMessage,
-    _subject: `New Inquiry from ${senderName} — TECONZ`,
+    _subject: serviceLabel
+      ? `New ${serviceLabel} Inquiry from ${senderName} — TECONZ`
+      : `New Inquiry from ${senderName} — TECONZ`,
     _replyto: senderEmail,
     _template: "table",
     _captcha: "false",
   });
 }
 
+function ContactServiceQuerySync({
+  onResolved,
+}: {
+  onResolved: (service: ServiceSlug | "") => void;
+}) {
+  const searchParams = useSearchParams();
+  const slug = parseServiceSlug(searchParams.get("service"));
+
+  React.useEffect(() => {
+    onResolved(slug);
+  }, [slug, onResolved]);
+
+  return null;
+}
+
 export function TeconzContact() {
+  const [initialService, setInitialService] = React.useState<ServiceSlug | "">("");
+
   return (
     <div
       className="relative flex flex-1 w-full flex-col overflow-x-hidden bg-[#dce9fa] text-[#020c20] antialiased dark:bg-[#020c20]"
@@ -89,6 +122,9 @@ export function TeconzContact() {
         fontFamily: '"Teconz Inter", var(--font-sans), Inter, Arial, sans-serif',
       }}
     >
+      <React.Suspense fallback={null}>
+        <ContactServiceQuerySync onResolved={setInitialService} />
+      </React.Suspense>
       {/* Ambient sky-blue radial glow extending seamlessly behind the floating header */}
       <div
         aria-hidden="true"
@@ -189,6 +225,7 @@ export function TeconzContact() {
             <div className="w-full max-w-md">
               <PaperPlane
                 to="TECONZ"
+                initialService={initialService}
                 watermark={false}
                 onSubmit={sendContactInquiry}
               />

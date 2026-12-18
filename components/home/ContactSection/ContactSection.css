@@ -72,13 +72,13 @@
   margin-inline: auto;
   display: grid;
   grid-template-columns: .87fr 1.13fr;
-  gap: clamp(36px, 6.5vw, 116px);
-  align-items: start;
-  padding-block: clamp(72px, 7.6vw, 142px);
+  gap: clamp(32px, 5vw, 88px);
+  align-items: center;
+  padding-block: clamp(44px, 4.4vw, 68px);
 }
 
 .tc-enquiry .tc-enquiry-eyebrow {
-  margin: 3px 0 30px;
+  margin: 0 0 16px;
   color: #cae0ff;
   font-size: .78rem;
   letter-spacing: .13em;
@@ -90,9 +90,9 @@
 .tc-enquiry h2 {
   margin: 0;
   padding: 0;
-  font-size: clamp(3rem, 5.7vw, 6.5rem);
-  line-height: .99;
-  letter-spacing: -.067em;
+  font-size: clamp(2.4rem, 4.2vw, 4.25rem);
+  line-height: 1.01;
+  letter-spacing: -.055em;
   font-weight: 650;
   color: white;
 }
@@ -102,10 +102,10 @@
 }
 
 .tc-enquiry .tc-enquiry-lead {
-  margin: 26px 0 0;
+  margin: 18px 0 0;
   max-width: 36ch;
   color: #d5e2fc;
-  font-size: clamp(1rem, 1.37vw, 1.35rem);
+  font-size: clamp(.98rem, 1.22vw, 1.2rem);
   line-height: 1.54;
   letter-spacing: -.021em;
 }
@@ -113,13 +113,13 @@
 /* 3D Glass Cube stage replacing the explorer on the right */
 .tc-cube-stage {
   width: 100%;
-  height: clamp(430px, 41vw, 570px);
+  height: clamp(300px, 28vw, 390px);
   background: transparent;
 }
 
 @media(max-width:860px) {
   .tc-cube-stage {
-    height: clamp(350px, 92vw, 440px);
+    height: clamp(260px, 70vw, 330px);
   }
 }
 
@@ -372,9 +372,9 @@
   .tc-enquiry-inner {
     width: 100%;
     padding-inline: 20px;
-    padding-block: 64px;
+    padding-block: 44px;
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 24px;
   }
 
   .tc-enquiry-intro {
@@ -463,7 +463,7 @@
 @media(max-width:360px) {
   .tc-enquiry-inner {
     padding-inline: 16px;
-    padding-block: 56px
+    padding-block: 40px
   }
 
   .px-tabs button {
@@ -794,7 +794,7 @@
 @media(max-width:550px) {
   .tc-enquiry-inner {
     width: calc(100% - 40px);
-    padding-block: 64px;
+    padding-block: 44px;
   }
 
   .px-tabs button {
@@ -1169,7 +1169,7 @@
 @media(max-width:550px) {
   .tc-enquiry-inner {
     width: calc(100% - 40px);
-    padding-block: 64px;
+    padding-block: 44px;
   }
 
   .px-tabs button {
@@ -1540,7 +1540,7 @@
 @media(max-width:550px) {
   .tc-enquiry-inner {
     width: calc(100% - 40px);
-    padding-block: 64px;
+    padding-block: 44px;
   }
 
   .px-tabs button {

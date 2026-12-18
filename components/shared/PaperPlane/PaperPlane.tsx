@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { SERVICE_LABELS, type ServiceSlug } from "@/data/services/services";
 
 /* ──────────────────────────────────────────────────────────────────────────
    Paper Plane — a contact form that folds itself into a plane and flies.
@@ -18,11 +19,18 @@ import { cn } from "@/lib/utils";
    No dependencies.
    ────────────────────────────────────────────────────────────────────────── */
 
-export type PaperPlaneData = { name: string; email: string; phone: string; message: string };
+export type PaperPlaneData = {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  service?: ServiceSlug | "";
+};
 
 export type PaperPlaneProps = {
   /** who the letter is addressed to */
   to?: string;
+  initialService?: ServiceSlug | "";
   onSubmit?: (data: PaperPlaneData) => void | Promise<void>;
   /** headline on the thank-you card */
   sentTitle?: string;
@@ -457,6 +465,10 @@ function drawLetter(
   c.font = `500 ${Math.max(10, W * 0.026)}px "Geist Mono", ui-monospace, monospace`;
   c.fillText("TO · " + to.toUpperCase(), pad, pad * 1.1);
   c.fillText(new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).toUpperCase(), pad, pad * 1.1 + W * 0.04);
+  if (d.service && d.service in SERVICE_LABELS) {
+    c.fillStyle = accent;
+    c.fillText("SERVICE · " + SERVICE_LABELS[d.service].toUpperCase(), pad, pad * 1.1 + W * 0.08);
+  }
   c.fillStyle = "#020c20";
   c.font = `700 ${W * 0.052}px ${fontFamily}`;
   c.fillText("Dear " + to + ",", pad, H * 0.3 - 8);
@@ -572,8 +584,8 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
   const tc = trail.getContext("2d")!;
   const pts = [] as number[][];
 
-  /* timeline (s) — crisp 1.2s fold & launch */
-  const T = { f1: [0.03, 0.25], f2: [0.25, 0.45], f3: [0.45, 0.65], f4: [0.65, 0.82], tilt: [0.38, 0.82], launch: [0.84, 1.38] };
+  /* timeline (s) — unhurried ~2.1s fold & launch */
+  const T = { f1: [0.04, 0.42], f2: [0.42, 0.78], f3: [0.78, 1.14], f4: [1.14, 1.46], tilt: [0.68, 1.46], launch: [1.5, 2.15] };
   const span = (r: number[], s: number) => clamp01((s - r[0]) / (r[1] - r[0]));
   const t0 = performance.now();
   let raf = 0;
@@ -685,6 +697,7 @@ const emptySubscribe = () => () => { };
 
 export function PaperPlane({
   to = "Mouse",
+  initialService = "",
   onSubmit,
   sentTitle = "Your letter is in the air",
   placeholder = "Write anything — a hello, a bug, an idea…",
@@ -708,7 +721,21 @@ export function PaperPlane({
     () => "\u00A0",
   );
   const [phase, setPhase] = React.useState("write" as Phase);
-  const [data, setData] = React.useState({ name: "", email: "", phone: "", message: "" } as PaperPlaneData);
+  const [data, setData] = React.useState<PaperPlaneData>({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+    service: initialService,
+  });
+  const serviceTouchedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!initialService || serviceTouchedRef.current) return;
+    setData((prev) =>
+      prev.service === initialService ? prev : { ...prev, service: initialService }
+    );
+  }, [initialService]);
   const [err, setErr] = React.useState("");
   const [shake, setShake] = React.useState(0);
   const cardRef = React.useRef(null as HTMLFormElement | null);
@@ -771,7 +798,13 @@ export function PaperPlane({
   const reset = () => {
     submissionIdRef.current += 1;
     setErr("");
-    setData({ name: data.name, email: data.email, phone: data.phone, message: "" });
+    setData((prev) => ({
+      name: prev.name,
+      email: prev.email,
+      phone: prev.phone,
+      service: prev.service,
+      message: "",
+    }));
     setPhase("write");
   };
 
@@ -792,6 +825,8 @@ export function PaperPlane({
 .${sc2} .pp-fields{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .${sc2} .pp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .${sc2} .pp-in{all:unset;box-sizing:border-box;width:100%;min-width:0;height:38px;padding:0 11px;border-radius:10px;border:1.5px solid rgba(7,85,255,.28);background:rgba(255,255,255,.94);box-shadow:0 2px 10px -6px rgba(7,85,255,.26),inset 0 1px 0 rgba(255,255,255,1);font-size:13.5px;font-weight:500;color:#020c20;transition:border-color .18s,box-shadow .18s,background .18s}
+.${sc2} select.pp-in{appearance:none;line-height:38px;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230755ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:14px 14px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.${sc2} select.pp-in[data-empty="true"]{color:rgba(2,12,32,.52);font-weight:400}
 .${sc2} .pp-in::placeholder{color:rgba(2,12,32,.52);font-weight:400}
 .${sc2} .pp-in:hover{border-color:rgba(7,85,255,.46);background:#fff}
 .${sc2} .pp-in:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px color-mix(in oklab,var(--ac),transparent 84%),0 4px 12px -6px rgba(7,85,255,.28)}
@@ -870,7 +905,33 @@ export function PaperPlane({
                 <input className="pp-in" aria-label="Your name" placeholder="Your name" value={data.name} onChange={(e) => setData({ ...data, name: e.target.value })} autoComplete="name" />
                 <input className="pp-in" type="email" aria-label="Your email" placeholder="you@email.com" value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} autoComplete="email" />
               </div>
-              <input className="pp-in" type="tel" aria-label="Your phone number" placeholder="Phone / WhatsApp number" value={data.phone} onChange={(e) => setData({ ...data, phone: e.target.value })} autoComplete="tel" />
+              <div className="pp-row">
+                <input className="pp-in" type="tel" aria-label="Your phone number" placeholder="Phone / WhatsApp" value={data.phone} onChange={(e) => setData({ ...data, phone: e.target.value })} autoComplete="tel" />
+                <select
+                  className="pp-in"
+                  aria-label="Service focus"
+                  data-empty={!data.service ? "true" : undefined}
+                  value={data.service || ""}
+                  onChange={(e) => {
+                    serviceTouchedRef.current = true;
+                    const nextVal = e.target.value;
+                    setData((prev) => ({
+                      ...prev,
+                      service:
+                        nextVal === "web-commerce" ||
+                        nextVal === "marketing-creative" ||
+                        nextVal === "software-ai"
+                          ? nextVal
+                          : "",
+                    }));
+                  }}
+                >
+                  <option value="">Service (optional)</option>
+                  <option value="web-commerce">{SERVICE_LABELS["web-commerce"]}</option>
+                  <option value="marketing-creative">{SERVICE_LABELS["marketing-creative"]}</option>
+                  <option value="software-ai">{SERVICE_LABELS["software-ai"]}</option>
+                </select>
+              </div>
             </div>
             <div className="pp-foot">
               <span className="pp-err" role="alert">

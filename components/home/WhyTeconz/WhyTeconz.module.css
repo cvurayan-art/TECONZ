@@ -6,7 +6,7 @@
   --glass: rgba(255, 255, 255, 0.72);
 
   padding: 96px 0;
-  background: #f6f9ff;
+  background: #dce9fa;
   color: var(--ink);
   font-family: "Inter", system-ui, sans-serif;
 }

@@ -11,11 +11,18 @@ export const TC_T_PATH =
 export const TC_C_PATH =
   "M 22.0 2 L 34.4 2 C 35.8 2 36.6 3.0 36.3 4.3 L 35.8 6.6 C 35.5 7.7 34.6 8.4 33.4 8.4 L 24.4 8.4 C 23.0 8.4 22.2 9.1 21.9 10.4 L 20.6 15.8 C 20.3 17.0 21.0 17.7 22.2 17.7 L 32.0 17.7 C 33.4 17.7 34.1 18.6 33.8 19.9 L 33.2 22.3 C 32.9 23.3 32.0 24 30.8 24 L 16.9 24 C 15.5 24 14.8 23.0 15.1 21.6 L 18.8 4.6 C 19.2 3.0 20.4 2 22.0 2 Z"
 
-export function TeconzLogo({ className }: { className?: string }) {
+export function TeconzLogo({
+  className,
+  prefetch,
+}: {
+  className?: string
+  prefetch?: boolean
+}) {
   const gradId = `teconzMarkGrad-${React.useId().replace(/:/g, "")}`
   return (
     <Link
       href="/"
+      prefetch={prefetch}
       className={[
         "inline-flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1755EB] rounded-lg",
         className,

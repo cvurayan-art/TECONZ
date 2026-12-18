@@ -4,8 +4,10 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, CheckCircle2, ExternalLink, Sparkles, X, ZoomIn } from "lucide-react"
+import { ArrowRight, CheckCircle2, Sparkles, X, ZoomIn } from "lucide-react"
 import GlassFolder, { type FolderFile } from "@/components/work/FolderCards/GlassFolderCards"
+import ProjectViewer, { type WorkFile } from "./ProjectViewer"
+import "./ProjectViewer.css"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
 import { type BrandSystemProject } from "@/data/portfolio/brand-systems"
 import { WORK_CATEGORIES, WORK_PROJECTS } from "@/data/portfolio"
@@ -14,6 +16,7 @@ import type {
   CampaignStrategyCard,
   SeoProject,
   WorkCategory,
+  WorkProject,
 } from "@/types/portfolio"
 
 const CATEGORIES = WORK_CATEGORIES
@@ -22,9 +25,24 @@ export function TeconzWork() {
   const router = useRouter()
   const [activeCategory, setActiveCategory] = React.useState<WorkCategory>("All")
   const [expandedFolderId, setExpandedFolderId] = React.useState<string | null>(null)
+  const [viewer, setViewer] = React.useState<{
+    id: string
+    title: string
+    projects: WorkFile[]
+    index: number
+    trigger: HTMLElement | null
+  } | null>(null)
   const [activeStrategy, setActiveStrategy] = React.useState<CampaignStrategyCard | null>(null)
   const [folderWidth, setFolderWidth] = React.useState(320)
-  const expandedPanelRef = React.useRef<HTMLElement>(null)
+  const folderWrapRefs = React.useRef<Record<string, HTMLDivElement | null>>({})
+  const pendingOpenRef = React.useRef<{
+    id: string
+    index: number
+    trigger: HTMLElement | null
+    token: number
+  } | null>(null)
+  const openTokenRef = React.useRef(0)
+  const fallbackTimerRef = React.useRef<number | null>(null)
   const selectedBannerRef = React.useRef<HTMLDivElement>(null)
   const modalCloseButtonRef = React.useRef<HTMLButtonElement>(null)
   const modalDialogRef = React.useRef<HTMLDivElement>(null)
@@ -57,28 +75,103 @@ export function TeconzWork() {
       ? WORK_PROJECTS
       : WORK_PROJECTS.filter((project) => project.category === activeCategory)
 
-  const expandedProject = filteredProjects.find(
-    (project) =>
-      project.id === expandedFolderId &&
-      Boolean(
-        project.liveProjects?.length ||
-        project.campaignProjects?.length ||
-        project.seoProjects?.length ||
-        project.automationProjects?.length ||
-        project.brandProjects?.length,
-      ),
+  const visibleStrategy = activeStrategy
+  const visibleSeo = activeSeo
+  const visibleSeoLightbox = enlargedSeoImage
+  const visibleAutomation = activeAutomation
+  const visibleAutomationLightbox = enlargedAutomationImage
+  const visibleBrand = activeBrand
+
+  const buildWorkFiles = React.useCallback(
+    (project: WorkProject, triggerEl: HTMLElement | null): WorkFile[] => {
+      if (project.liveProjects?.length) {
+        return project.liveProjects.map((item) => ({
+          title: item.name,
+          category: item.category,
+          image: item.desktopImage,
+          alt: `${item.name} live website preview`,
+          description: item.description,
+          url: item.url,
+          actionLabel: "Visit Live Project",
+        }))
+      }
+      if (project.campaignProjects?.length) {
+        return project.campaignProjects.map((item) => ({
+          title: item.title,
+          category: item.category,
+          image: item.image,
+          alt: item.alt,
+          description: item.summary,
+          actionLabel: "View strategy",
+          action: () => {
+            strategyTriggerRef.current = triggerEl
+            setActiveStrategy(item)
+          },
+        }))
+      }
+      if (project.seoProjects?.length) {
+        return project.seoProjects.map((item) => ({
+          title: item.title,
+          category: `${item.category} · ${item.subtitle}`,
+          image: item.image,
+          alt: item.alt,
+          description: item.description,
+          actionLabel: "View Project",
+          action: () => {
+            strategyTriggerRef.current = triggerEl
+            setActiveSeo(item)
+          },
+        }))
+      }
+      if (project.automationProjects?.length) {
+        return project.automationProjects.map((item) => ({
+          title: item.title,
+          category: item.category,
+          image: item.image,
+          alt: item.alt,
+          description: item.description,
+          actionLabel: "View Project",
+          action: () => {
+            strategyTriggerRef.current = triggerEl
+            setActiveAutomation(item)
+          },
+        }))
+      }
+      if (project.brandProjects?.length) {
+        return project.brandProjects.map((item) => ({
+          title: item.title,
+          category: item.category,
+          image: item.thumbnail,
+          alt: item.title,
+          description: item.description,
+          actionLabel: "View Project",
+          action: () => {
+            strategyTriggerRef.current = triggerEl
+            setActiveBrand(item)
+          },
+        }))
+      }
+      return []
+    },
+    [],
   )
 
-  const visibleStrategy = expandedProject?.campaignProjects ? activeStrategy : null
-  const visibleSeo = expandedProject?.seoProjects ? activeSeo : null
-  const visibleSeoLightbox = expandedProject?.seoProjects ? enlargedSeoImage : null
-  const visibleAutomation = expandedProject?.automationProjects
-    ? activeAutomation
-    : null
-  const visibleAutomationLightbox = expandedProject?.automationProjects
-    ? enlargedAutomationImage
-    : null
-  const visibleBrand = expandedProject?.brandProjects ? activeBrand : null
+  const cancelPendingOpen = React.useCallback(() => {
+    openTokenRef.current += 1
+    pendingOpenRef.current = null
+    if (fallbackTimerRef.current !== null) {
+      window.clearTimeout(fallbackTimerRef.current)
+      fallbackTimerRef.current = null
+    }
+  }, [])
+
+  const closeWorkViewer = React.useCallback(() => {
+    cancelPendingOpen()
+    setViewer(null)
+    setExpandedFolderId(null)
+  }, [cancelPendingOpen])
+
+  React.useEffect(() => () => cancelPendingOpen(), [cancelPendingOpen])
 
   const closeBrandModal = React.useCallback(() => {
     setActiveBrand(null)
@@ -231,12 +324,94 @@ export function TeconzWork() {
   }, [selectedFile])
 
   React.useEffect(() => {
-    if (!expandedProject) return
-    const t = window.setTimeout(() => {
-      expandedPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-    }, 120)
-    return () => window.clearTimeout(t)
-  }, [expandedProject])
+    const pending = pendingOpenRef.current
+    if (!pending || pending.id !== expandedFolderId) return
+    const project = WORK_PROJECTS.find((p) => p.id === pending.id)
+    if (!project) return
+    const wrap = folderWrapRefs.current[pending.id]
+    let cancelled = false
+    let rafId = 0
+
+    const openNow = () => {
+      if (cancelled || openTokenRef.current !== pending.token) return
+      pendingOpenRef.current = null
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current)
+        fallbackTimerRef.current = null
+      }
+      const files = buildWorkFiles(project, pending.trigger)
+      if (!files.length) return
+      setViewer({
+        id: project.id,
+        title: project.label,
+        projects: files,
+        index: pending.index,
+        trigger: pending.trigger,
+      })
+    }
+
+    if (!wrap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      rafId = window.requestAnimationFrame(openNow)
+      return () => {
+        cancelled = true
+        window.cancelAnimationFrame(rafId)
+      }
+    }
+
+    rafId = window.requestAnimationFrame(() => {
+      if (cancelled || openTokenRef.current !== pending.token) return
+      const sheets = Array.from(wrap.querySelectorAll<HTMLElement>(".gf-sheet"))
+      if (!sheets.length) {
+        openNow()
+        return
+      }
+
+      let maxMs = 0
+      for (const el of sheets) {
+        const cs = window.getComputedStyle(el)
+        const parseTimeList = (list: string) =>
+          list.split(",").map((v) => {
+            const trimmed = v.trim()
+            const num = parseFloat(trimmed)
+            if (Number.isNaN(num)) return 0
+            return trimmed.endsWith("ms") ? num : num * 1000
+          })
+        const durs = parseTimeList(cs.transitionDuration)
+        const delays = parseTimeList(cs.transitionDelay)
+        const props = cs.transitionProperty.split(",").map((s) => s.trim())
+        const tIdx = props.indexOf("transform")
+        const idx = tIdx >= 0 ? tIdx : 0
+        const total = (durs[idx] ?? durs[0] ?? 0) + (delays[idx] ?? delays[0] ?? 0)
+        if (total > maxMs) maxMs = total
+      }
+
+      const allAnims = sheets.flatMap((el) =>
+        typeof el.getAnimations === "function" ? el.getAnimations() : [],
+      )
+      const transformAnims = allAnims.filter((anim) => {
+        const prop = (anim as Animation & { transitionProperty?: string }).transitionProperty
+        return prop === undefined || prop === "transform"
+      })
+      const targetAnims = transformAnims.length ? transformAnims : allAnims
+
+      if (!targetAnims.length || maxMs <= 0) {
+        openNow()
+        return
+      }
+
+      fallbackTimerRef.current = window.setTimeout(openNow, Math.ceil(maxMs) + 60)
+      Promise.allSettled(targetAnims.map((a) => a.finished)).then(openNow)
+    })
+
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(rafId)
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current)
+        fallbackTimerRef.current = null
+      }
+    }
+  }, [expandedFolderId, buildWorkFiles])
 
   return (
     <div
@@ -300,6 +475,7 @@ export function TeconzWork() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => {
+                    closeWorkViewer()
                     setActiveStrategy(null)
                     setActiveSeo(null)
                     setEnlargedSeoImage(null)
@@ -330,6 +506,9 @@ export function TeconzWork() {
           {filteredProjects.map((project, index) => (
             <div
               key={project.id}
+              ref={(el) => {
+                folderWrapRefs.current[project.id] = el
+              }}
               className="flex flex-col items-center text-center"
             >
               <GlassFolder
@@ -349,7 +528,12 @@ export function TeconzWork() {
                 labelPlacement={project.labelPlacement}
                 width={folderWidth}
                 appearDelay={index * 110}
-                files={project.files}
+                files={project.files.map((file) => ({
+                  name: file.name,
+                  meta: file.meta,
+                  art: file.art,
+                  image: file.image,
+                }))}
                 open={
                   project.liveProjects ||
                     project.campaignProjects ||
@@ -360,23 +544,28 @@ export function TeconzWork() {
                     : undefined
                 }
                 onOpenChange={(isOpen) => {
-                  if (
-                    project.liveProjects ||
-                    project.campaignProjects ||
-                    project.seoProjects ||
-                    project.automationProjects ||
-                    project.brandProjects
-                  ) {
-                    if (!isOpen) {
-                      setActiveStrategy(null)
-                      setActiveSeo(null)
-                      setEnlargedSeoImage(null)
-                      setActiveAutomation(null)
-                      setEnlargedAutomationImage(null)
-                      setActiveBrand(null)
-                    }
-                    setExpandedFolderId(isOpen ? project.id : null)
+                  const hasViewerProjects = Boolean(
+                    project.liveProjects?.length ||
+                      project.campaignProjects?.length ||
+                      project.seoProjects?.length ||
+                      project.automationProjects?.length ||
+                      project.brandProjects?.length,
+                  )
+                  if (!hasViewerProjects) return
+                  if (!isOpen) {
+                    closeWorkViewer()
+                    return
                   }
+                  cancelPendingOpen()
+                  const wrap = folderWrapRefs.current[project.id]
+                  const hitBtn = wrap?.querySelector<HTMLElement>(".gf-hit") ?? null
+                  pendingOpenRef.current = {
+                    id: project.id,
+                    index: 0,
+                    trigger: hitBtn,
+                    token: ++openTokenRef.current,
+                  }
+                  setExpandedFolderId(project.id)
                 }}
                 onAdd={(existing) => ({
                   name: `Project Brief v${existing.length + 1}.pdf`,
@@ -400,24 +589,23 @@ export function TeconzWork() {
                   },
                 ]}
                 onFileSelect={(file, fileIndex) => {
-                  if (project.campaignProjects?.[fileIndex]) {
+                  const wrap = folderWrapRefs.current[project.id]
+                  const sheetButtons = wrap?.querySelectorAll<HTMLElement>(".gf-sheet")
+                  const triggerEl =
+                    sheetButtons?.[fileIndex] ??
+                    wrap?.querySelector<HTMLElement>(".gf-hit") ??
+                    null
+                  const files = buildWorkFiles(project, triggerEl)
+                  if (files.length) {
+                    cancelPendingOpen()
                     setExpandedFolderId(project.id)
-                    setActiveStrategy(project.campaignProjects[fileIndex])
-                    return
-                  }
-                  if (project.seoProjects?.[fileIndex]) {
-                    setExpandedFolderId(project.id)
-                    setActiveSeo(project.seoProjects[fileIndex])
-                    return
-                  }
-                  if (project.automationProjects?.[fileIndex]) {
-                    setExpandedFolderId(project.id)
-                    setActiveAutomation(project.automationProjects[fileIndex])
-                    return
-                  }
-                  if (project.brandProjects?.[fileIndex]) {
-                    setExpandedFolderId(project.id)
-                    setActiveBrand(project.brandProjects[fileIndex])
+                    setViewer({
+                      id: project.id,
+                      title: project.label,
+                      projects: files,
+                      index: fileIndex,
+                      trigger: triggerEl,
+                    })
                     return
                   }
                   setSelectedFile({
@@ -434,531 +622,24 @@ export function TeconzWork() {
           ))}
         </section>
 
-        {/* Expanded Live Project Cards */}
-        {expandedProject?.liveProjects ? (
-          <section
-            ref={expandedPanelRef}
-            data-gf-keep-open="true"
-            aria-label={`${expandedProject.label} live projects`}
-            className="mt-10 rounded-[24px] border border-white/85 bg-white/45 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_56px_-22px_rgba(16,56,142,0.2)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/75 pb-4 sm:pb-5">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#0755ff]">
-                  {expandedProject.label} · {expandedProject.liveProjects.length} Live Projects
-                </p>
-                <h2 className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#020c20] sm:text-[28px]">
-                  Featured Case Previews
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label={`Close ${expandedProject.label} projects`}
-                onClick={() => setExpandedFolderId(null)}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/80 text-[#414c60] shadow-sm transition-colors hover:bg-white hover:text-[#020c20] sm:h-10 sm:w-10"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {expandedProject.liveProjects.map((item) => (
-                <article
-                  key={item.id}
-                  className="group relative flex flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white/70 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_18px_40px_-18px_rgba(16,56,142,0.2)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(7,85,255,0.24)]"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-                  />
-
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${item.name} live website`}
-                    className="relative block aspect-[16/10] w-full overflow-hidden border-b border-white/80 bg-[#eaf1fc]"
-                  >
-                    <Image
-                      src={item.desktopImage}
-                      alt={`${item.name} live website preview`}
-                      width={1280}
-                      height={800}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/0 via-white/10 to-white/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    />
-                    <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/85 bg-white/85 text-[#020c20] shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
-                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
-                    </span>
-                  </a>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em]"
-                        style={{
-                          backgroundColor: item.badgeBg,
-                          color: item.badgeText,
-                        }}
-                      >
-                        {item.category}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-[18px] font-semibold leading-snug tracking-[-0.02em] text-[#020c20]">
-                      {item.name}
-                    </h3>
-
-                    <p
-                      title={item.description}
-                      className="mt-1.5 truncate text-[13.5px] leading-[1.45] text-[#414c60]"
-                    >
-                      {item.description}
-                    </p>
-
-                    <div className="mt-auto pt-4">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition-all duration-200 hover:opacity-95 active:scale-[0.99]"
-                        style={{ backgroundColor: item.accentColor }}
-                      >
-                        <span>Visit Live Project</span>
-                        <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {/* Expanded Performance Marketing Campaign Cards */}
-        {expandedProject?.campaignProjects ? (
-          <section
-            ref={expandedPanelRef}
-            data-gf-keep-open="true"
-            aria-labelledby="pm-showcase-heading"
-            className="mt-10 rounded-[22px] border border-white p-3.5 shadow-[0_25px_50px_-30px_rgba(9,39,88,0.26),0_4px_12px_rgba(19,72,130,0.045)] backdrop-blur-2xl sm:mt-12 sm:rounded-[32px] sm:p-8"
-            style={{
-              background:
-                "linear-gradient(125deg, rgba(247, 251, 255, 0.92), rgba(251, 253, 255, 0.93) 65%, rgba(240, 247, 255, 0.88))",
-            }}
-          >
-            <div className="flex items-center justify-between gap-3.5 px-1 pb-5 pt-1 sm:px-0.5 sm:pb-6 sm:pt-0">
-              <div>
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#165ea3]">
-                  TECONZ &nbsp; / &nbsp; PORTFOLIO
-                </p>
-                <h2
-                  id="pm-showcase-heading"
-                  className="text-[clamp(22px,3.4vw,39px)] font-bold leading-[1.08] tracking-[-0.046em] text-[#061f45]"
-                >
-                  {expandedProject.label}
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label={`Close ${expandedProject.label} projects`}
-                onClick={() => {
-                  setActiveStrategy(null)
-                  setExpandedFolderId(null)
-                }}
-                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#0d2b53]/15 bg-white text-[#0d2b53] shadow-[0_2px_4px_rgba(13,43,83,0.04)] transition-colors hover:bg-[#e5f1ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
-              >
-                <X className="h-5 w-5" strokeWidth={1.8} />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-[22px]">
-              {expandedProject.campaignProjects.map((item) => (
-                <article
-                  key={item.id}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce9f8] bg-white shadow-[0_8px_24px_-16px_rgba(22,55,99,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,57,108,0.22)]"
-                >
-                  <div
-                    className="m-[7px] grid h-[clamp(225px,76vw,320px)] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[16px] px-1.5 py-4 md:h-[clamp(220px,24vw,296px)]"
-                    style={{ background: item.frameGradient }}
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.alt}
-                      width={item.imageWidth}
-                      height={item.imageHeight}
-                      unoptimized
-                      loading="lazy"
-                      className="block h-auto max-h-full w-auto max-w-full rounded-[9px] object-contain shadow-[0_8px_18px_-7px_rgba(1,22,45,0.31)]"
-                    />
-                  </div>
-
-                  <div className="flex flex-1 flex-col items-start px-[21px] pb-[21px] pt-[14px]">
-                    <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
-                      {item.category}
-                    </p>
-                    <h3 className="mb-2 mt-[5px] text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] sm:text-[26px]">
-                      {item.title}
-                    </h3>
-                    <p className="flex-1 text-[15px] leading-[1.47] text-[#394e68]">
-                      {item.summary}
-                    </p>
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-label={`View ${item.title} strategy`}
-                      onClick={(event) => {
-                        strategyTriggerRef.current = event.currentTarget
-                        setActiveStrategy(item)
-                      }}
-                      className="group/btn mt-5 flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border-t border-[#e2ecf8] pt-3 text-[14px] font-semibold text-[#095cac] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1372cf]"
-                    >
-                      <span>View strategy</span>
-                      <span
-                        aria-hidden="true"
-                        className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#e2f1ff] text-[17px] leading-none text-[#095cac] transition-colors duration-200 group-hover/btn:bg-[#095cac] group-hover/btn:text-white"
-                      >
-                        ↗
-                      </span>
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {/* Expanded SEO, GEO & AEO Project Gallery */}
-        {expandedProject?.seoProjects ? (
-          <section
-            ref={expandedPanelRef}
-            data-gf-keep-open="true"
-            aria-labelledby="seo-showcase-heading"
-            className="mt-10 rounded-[24px] border border-white/95 bg-[#f5f9ff]/80 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),0_24px_56px_-22px_rgba(45,88,150,0.18)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d6e6fa] pb-4 sm:pb-5">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#075BE5]">
-                  {expandedProject.label} · {expandedProject.seoProjects.length} Projects
-                </p>
-                <h2
-                  id="seo-showcase-heading"
-                  className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#08234F] sm:text-[28px]"
-                >
-                  Search &amp; AI Visibility Systems
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label={`Close ${expandedProject.label} projects`}
-                onClick={() => {
-                  setEnlargedSeoImage(null)
-                  setActiveSeo(null)
-                  setExpandedFolderId(null)
-                }}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#d6e6fa] bg-white text-[#08234F] shadow-sm transition-colors hover:bg-[#eaf3ff] sm:h-10 sm:w-10"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {expandedProject.seoProjects.map((item) => (
-                <article
-                  key={item.id}
-                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dceafa] bg-white/90 shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_16px_38px_-18px_rgba(45,88,150,0.16)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0878F9]/45 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(8,120,249,0.2)]"
-                >
-                  <button
-                    type="button"
-                    aria-label={`View ${item.title} details`}
-                    onClick={(event) => {
-                      strategyTriggerRef.current = event.currentTarget
-                      setActiveSeo(item)
-                    }}
-                    className="relative m-2.5 block aspect-[3/2] w-[calc(100%-1.25rem)] cursor-pointer overflow-hidden rounded-[15px] border border-[#e3effd] bg-[#eff6ff] p-1 transition-colors group-hover:border-[#b8dbff]"
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.alt}
-                      width={item.imageWidth}
-                      height={item.imageHeight}
-                      unoptimized
-                      loading="lazy"
-                      className="h-full w-full object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                    />
-                  </button>
-
-                  <div className="flex flex-1 flex-col px-5 pb-5 pt-2 text-left">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center rounded-full border border-[#c7e4ff] bg-[#e7f2ff] px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#075BE5]">
-                        {item.category}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-[20px] font-bold leading-snug tracking-[-0.025em] text-[#08234F]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-0.5 text-[13px] font-medium text-[#0878F9]">
-                      {item.subtitle}
-                    </p>
-
-                    <p className="mt-2.5 flex-1 text-[14px] leading-[1.52] text-[#65748B]">
-                      {item.description}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {item.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-full border border-[#dceafa] bg-[#f5f9ff] px-2.5 py-0.5 text-[11.5px] font-medium text-[#08234F]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-5 pt-1">
-                      <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        onClick={(event) => {
-                          strategyTriggerRef.current = event.currentTarget
-                          setActiveSeo(item)
-                        }}
-                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0878F9] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,91,229,0.45)] transition-all duration-200 hover:bg-[#075BE5] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0878F9]"
-                      >
-                        <span>View Project</span>
-                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {/* Expanded Automation & Tools Projects */}
-        {expandedProject?.automationProjects ? (
-          <section
-            ref={expandedPanelRef}
-            data-gf-keep-open="true"
-            aria-labelledby="automation-showcase-heading"
-            className="mt-10 rounded-[24px] border border-white/85 bg-white/50 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_56px_-22px_rgba(16,56,142,0.2)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/75 pb-4 sm:pb-5">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#1048A8]">
-                  {expandedProject.label} · {expandedProject.automationProjects.length} Projects
-                </p>
-                <h2
-                  id="automation-showcase-heading"
-                  className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#020D24] sm:text-[28px]"
-                >
-                  Workflow &amp; Automation Systems
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label={`Close ${expandedProject.label} projects`}
-                onClick={() => {
-                  setEnlargedAutomationImage(null)
-                  setActiveAutomation(null)
-                  setExpandedFolderId(null)
-                }}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/85 text-[#414c60] shadow-sm transition-colors hover:bg-white hover:text-[#020D24] sm:h-10 sm:w-10"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {expandedProject.automationProjects.map((item) => (
-                <article
-                  key={item.id}
-                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-white/95 bg-white/85 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),0_16px_38px_-18px_rgba(16,56,142,0.18)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0755ff]/35 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(7,85,255,0.22)]"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-                  />
-
-                  <button
-                    type="button"
-                    aria-label={`Enlarge ${item.title} workflow image`}
-                    onClick={(event) => {
-                      strategyTriggerRef.current = event.currentTarget
-                      setEnlargedAutomationImage(item)
-                    }}
-                    className="relative m-2.5 block aspect-video w-[calc(100%-1.25rem)] cursor-zoom-in overflow-hidden rounded-[15px] border border-[#e3edf8] bg-white p-1.5 shadow-[inset_0_1px_2px_rgba(16,56,142,0.04)] transition-colors group-hover:border-[#bfdbfe]"
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.alt}
-                      width={item.imageWidth}
-                      height={item.imageHeight}
-                      unoptimized
-                      loading="lazy"
-                      className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d7e6f9] bg-white/95 text-[#071D42] shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:text-[#0755ff]">
-                      <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
-                    </span>
-                  </button>
-
-                  <div className="flex flex-1 flex-col px-5 pb-5 pt-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center rounded-full border border-[#cce0ff] bg-[#edf5ff] px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#1048A8]">
-                        {item.category}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-[19px] font-bold leading-snug tracking-[-0.025em] text-[#020D24]">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-2 flex-1 text-[14px] leading-[1.52] text-[#414c60]">
-                      {item.description}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {item.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-full border border-[#dce8f8] bg-[#f4f8ff] px-2.5 py-0.5 text-[11.5px] font-medium text-[#1b3a6d]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-5 pt-1">
-                      <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        onClick={(event) => {
-                          strategyTriggerRef.current = event.currentTarget
-                          setActiveAutomation(item)
-                        }}
-                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#071D42] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,29,66,0.5)] transition-all duration-200 hover:bg-[#1048A8] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00D9FF]"
-                      >
-                        <span>View Project</span>
-                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {/* Expanded Brand Systems Screenshots Gallery */}
-        {expandedProject?.brandProjects ? (
-          <section
-            ref={expandedPanelRef}
-            data-gf-keep-open="true"
-            aria-labelledby="brand-showcase-heading"
-            className="mt-10 rounded-[24px] border border-white/90 bg-[#f0f7ff]/80 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.98),0_24px_56px_-22px_rgba(16,56,142,0.18)] backdrop-blur-2xl sm:mt-12 sm:rounded-[28px] sm:p-8"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e5fb] pb-4 sm:pb-5">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#0755ff]">
-                  {expandedProject.label} · {expandedProject.brandProjects.length} Showcase Projects
-                </p>
-                <h2
-                  id="brand-showcase-heading"
-                  className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#071C42] sm:text-[28px]"
-                >
-                  Identity &amp; Creative Systems
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label={`Close ${expandedProject.label} projects`}
-                onClick={() => {
-                  setActiveBrand(null)
-                  setExpandedFolderId(null)
-                }}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#d4e5fb] bg-white text-[#071C42] shadow-sm transition-colors hover:bg-[#e5f1ff] sm:h-10 sm:w-10"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {expandedProject.brandProjects.map((item) => (
-                <article
-                  key={item.id}
-                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dceafa] bg-white/90 shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_16px_38px_-18px_rgba(16,56,142,0.16)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0755ff]/40 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_26px_52px_-18px_rgba(7,85,255,0.2)]"
-                >
-                  <button
-                    type="button"
-                    aria-label={`View ${item.title} screenshots`}
-                    onClick={(event) => {
-                      strategyTriggerRef.current = event.currentTarget
-                      setActiveBrand(item)
-                    }}
-                    className="relative m-2.5 block aspect-[404/316] w-[calc(100%-1.25rem)] cursor-pointer overflow-hidden rounded-[15px] border border-[#e3effd] bg-[#eaf3ff] transition-colors group-hover:border-[#bdd9ff]"
-                  >
-                    <Image
-                      src={item.thumbnail}
-                      alt={item.title}
-                      width={item.thumbnailWidth}
-                      height={item.thumbnailHeight}
-                      unoptimized
-                      loading="lazy"
-                      className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.025]"
-                    />
-                  </button>
-
-                  <div className="flex flex-1 flex-col px-5 pb-5 pt-2 text-left">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center rounded-full border border-[#c7e4ff] bg-[#e7f2ff] px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#0755ff]">
-                        {item.category}
-                      </span>
-                      <span className="text-[11px] font-semibold text-[#526781]">
-                        {item.screenshots.length} {item.screenshots.length === 1 ? "page" : "pages"}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-[19.5px] font-bold leading-snug tracking-[-0.025em] text-[#071C42]">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-2 flex-1 text-[14px] leading-[1.52] text-[#526781]">
-                      {item.description}
-                    </p>
-
-                    <div className="mt-5 pt-1">
-                      <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        onClick={(event) => {
-                          strategyTriggerRef.current = event.currentTarget
-                          setActiveBrand(item)
-                        }}
-                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0755ff] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,85,255,0.45)] transition-all duration-200 hover:bg-[#0047ed] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0755ff]"
-                      >
-                        <span>View Project</span>
-                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
         {/* Interactive Hint */}
         <p className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#414c60]/80">
           Hover to lean · Click to open · + to add · ··· for options
         </p>
+
+        {/* Shared Project Viewer (mounted after folder fan-out completes) */}
+        {viewer && viewer.projects.length > 0 ? (
+          <div data-gf-keep-open="true">
+            <ProjectViewer
+              key={viewer.id}
+              folder={viewer.title}
+              projects={viewer.projects}
+              initialIndex={viewer.index}
+              opener={viewer.trigger}
+              onDismiss={closeWorkViewer}
+            />
+          </div>
+        ) : null}
 
         {/* Selected Deliverable Preview Banner */}
         {selectedFile ? (

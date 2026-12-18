@@ -36,6 +36,7 @@ export type LiquidNavbarProps = {
   compact?: boolean
   /** soft synthesized "plip" on tap (no audio files) */
   sound?: boolean
+  prefetchHome?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -251,6 +252,7 @@ export function LiquidNavbar({
   size = "md",
   compact,
   sound = false,
+  prefetchHome,
   className,
   style,
 }: LiquidNavbarProps) {
@@ -594,6 +596,7 @@ export function LiquidNavbar({
               key={it.label + i}
               ref={(el) => { itemRefs.current[i] = el }}
               className="nimbus-item"
+              prefetch={it.href === "/" ? prefetchHome : undefined}
               aria-current={i === current ? "page" : undefined}
               onClick={(e) => {
                 if (typeof window !== "undefined" && window.location.pathname === it.href) {
