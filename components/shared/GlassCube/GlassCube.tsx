@@ -747,26 +747,28 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
   const gl = canvas.getContext("webgl2", { alpha: transparent, premultipliedAlpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" })
   if (!gl) return null
 
+  const parallel = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null
+
   function compile(type: number, source: string) {
     const shader = gl!.createShader(type)!
     gl!.shaderSource(shader, source)
     gl!.compileShader(shader)
-    if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) throw new Error(gl!.getShaderInfoLog(shader) ?? "shader")
     return shader
   }
 
-  function program(fragment: string) {
+  function startProgram(fragment: string) {
     const p = gl!.createProgram()!
-    gl!.attachShader(p, compile(gl!.VERTEX_SHADER, VERTEX))
-    gl!.attachShader(p, compile(gl!.FRAGMENT_SHADER, fragment))
+    const vs = compile(gl!.VERTEX_SHADER, VERTEX)
+    const fs = compile(gl!.FRAGMENT_SHADER, fragment)
+    gl!.attachShader(p, vs)
+    gl!.attachShader(p, fs)
     gl!.linkProgram(p)
-    if (!gl!.getProgramParameter(p, gl!.LINK_STATUS)) throw new Error(gl!.getProgramInfoLog(p) ?? "program")
     const cache = new Map<string, WebGLUniformLocation | null>()
     const at = (name: string) => {
       if (!cache.has(name)) cache.set(name, gl!.getUniformLocation(p, name))
       return cache.get(name)!
     }
-    return { p, at }
+    return { p, at, vs, fs }
   }
 
   function texture(filter: number) {
@@ -779,61 +781,89 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
     return t
   }
 
-  let view: ReturnType<typeof program>
-  let floor: ReturnType<typeof program>
-  try {
-    view = program(VIEW)
-    floor = program(FLOOR)
-  } catch (error) {
-    console.error("GlassCube: the shaders did not build on this GPU.", error)
-    return null
-  }
+  const view = startProgram(VIEW)
+  const floor = pedestal ? startProgram(FLOOR) : null
+  const programs = floor ? [view, floor] : [view]
 
-  // the sun's light on the pedestal: half floats where the GPU can draw into them, otherwise bytes holding half of it
-  gl.activeTexture(gl.TEXTURE0)
-  const light = texture(gl.LINEAR)
-  let lightScale = 1
-  if (gl.getExtension("EXT_color_buffer_float")) {
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, LIGHT_SIZE, LIGHT_SIZE, 0, gl.RGBA, gl.HALF_FLOAT, null)
-  } else {
-    lightScale = 2
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LIGHT_SIZE, LIGHT_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-  }
-  const lightTarget = gl.createFramebuffer()
-  gl.bindFramebuffer(gl.FRAMEBUFFER, lightTarget)
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, light, 0)
-
-  // the first pass's picture, which the second pass reads to smooth the edges
-  gl.activeTexture(gl.TEXTURE1)
-  const drawn = texture(gl.NEAREST)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-  const drawnTarget = gl.createFramebuffer()
-  gl.bindFramebuffer(gl.FRAMEBUFFER, drawnTarget)
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, drawn, 0)
-  gl.bindTexture(gl.TEXTURE_2D, null)
-  gl.activeTexture(gl.TEXTURE0)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-
-  gl.useProgram(view.p)
-  gl.uniform1i(view.at("uFloorLight"), 0)
-  gl.uniform1i(view.at("uDrawn"), 1)
-  gl.uniform1f(view.at("uLightExtent"), LIGHT_EXTENT)
-  gl.uniform1f(view.at("uLightScale"), lightScale)
-  gl.uniform1f(view.at("uTransparent"), transparent ? 1 : 0)
-  gl.uniform1f(view.at("uPedestal"), pedestal ? 1 : 0)
-  gl.uniform3fv(view.at("uLight"), SUN)
-  gl.useProgram(floor.p)
-  gl.uniform1f(floor.at("uExtent"), LIGHT_EXTENT)
-  gl.uniform1f(floor.at("uStageTop"), STAGE_TOP)
-  gl.uniform1f(floor.at("uScale"), lightScale)
-  gl.uniform3fv(floor.at("uLight"), SUN)
-
-  gl.bindVertexArray(gl.createVertexArray())
-
+  let compiled = false
+  let compileFailed = false
+  let light: WebGLTexture | null = null
+  let lightTarget: WebGLFramebuffer | null = null
+  let drawn: WebGLTexture | null = null
+  let drawnTarget: WebGLFramebuffer | null = null
+  let pendingRoom: Room | null = null
+  let pendingLook: Look | null = null
   let quality = 1
   let viewHeight = 8.1
 
+  function checkAndFinalize(): boolean {
+    if (compiled) return true
+    if (compileFailed) return false
+    if (parallel) {
+      for (const prog of programs) {
+        if (!gl!.getProgramParameter(prog.p, parallel.COMPLETION_STATUS_KHR)) return false
+      }
+    }
+    for (const prog of programs) {
+      if (!gl!.getProgramParameter(prog.p, gl!.LINK_STATUS)) {
+        console.error("GlassCube: the shaders did not build on this GPU.", gl!.getProgramInfoLog(prog.p))
+        compileFailed = true
+        return false
+      }
+    }
+
+    gl!.activeTexture(gl!.TEXTURE0)
+    light = texture(gl!.LINEAR)
+    let lightScale = 1
+    if (pedestal && gl!.getExtension("EXT_color_buffer_float")) {
+      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA16F, LIGHT_SIZE, LIGHT_SIZE, 0, gl!.RGBA, gl!.HALF_FLOAT, null)
+    } else {
+      lightScale = 2
+      const texSize = pedestal ? LIGHT_SIZE : 1
+      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, texSize, texSize, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, null)
+    }
+    if (pedestal) {
+      lightTarget = gl!.createFramebuffer()
+      gl!.bindFramebuffer(gl!.FRAMEBUFFER, lightTarget)
+      gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, gl!.TEXTURE_2D, light, 0)
+    }
+
+    gl!.activeTexture(gl!.TEXTURE1)
+    drawn = texture(gl!.NEAREST)
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, 1, 1, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, null)
+    drawnTarget = gl!.createFramebuffer()
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, drawnTarget)
+    gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, gl!.TEXTURE_2D, drawn, 0)
+    gl!.bindTexture(gl!.TEXTURE_2D, null)
+    gl!.activeTexture(gl!.TEXTURE0)
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null)
+
+    gl!.useProgram(view.p)
+    gl!.uniform1i(view.at("uFloorLight"), 0)
+    gl!.uniform1i(view.at("uDrawn"), 1)
+    gl!.uniform1f(view.at("uLightExtent"), LIGHT_EXTENT)
+    gl!.uniform1f(view.at("uLightScale"), lightScale)
+    gl!.uniform1f(view.at("uTransparent"), transparent ? 1 : 0)
+    gl!.uniform1f(view.at("uPedestal"), pedestal ? 1 : 0)
+    gl!.uniform3fv(view.at("uLight"), SUN)
+    if (floor) {
+      gl!.useProgram(floor.p)
+      gl!.uniform1f(floor.at("uExtent"), LIGHT_EXTENT)
+      gl!.uniform1f(floor.at("uStageTop"), STAGE_TOP)
+      gl!.uniform1f(floor.at("uScale"), lightScale)
+      gl!.uniform3fv(floor.at("uLight"), SUN)
+    }
+
+    gl!.bindVertexArray(gl!.createVertexArray())
+    compiled = true
+    resize()
+    if (pendingLook) setLook(pendingLook)
+    if (pendingRoom) setRoom(pendingRoom)
+    return true
+  }
+
   function resize() {
+    if (!compiled || !drawn) return
     const width = Math.max(1, canvas.clientWidth)
     const height = Math.max(1, canvas.clientHeight)
     const isMobile = window.innerWidth < 768 || window.matchMedia?.("(pointer: coarse)").matches
@@ -864,6 +894,8 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
   }
 
   function setRoom(room: Room) {
+    pendingRoom = room
+    if (!compiled) return
     gl!.useProgram(view.p)
     gl!.uniform1f(view.at("uDark"), room.dark)
     gl!.uniform3fv(view.at("uBackLow"), room.back[0])
@@ -884,6 +916,8 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
   const glowData = new Float32Array(24)
   const glassData = new Float32Array(24)
   function setLook(look: Look) {
+    pendingLook = look
+    if (!compiled) return
     const ramp = look.light.map(hexToRgb)
     const glass = hexToRgb(look.glass)
     for (let i = 0; i < 8; i++) {
@@ -891,7 +925,7 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
       glowData.set(ramp[level].map((c) => c * look.glow), 3 * i)
       glassData.set(glass, 3 * i)
     }
-    for (const target of [view, floor]) {
+    for (const target of programs) {
       gl!.useProgram(target.p)
       gl!.uniform3fv(target.at("uGlowColors"), glowData)
       gl!.uniform1f(target.at("uGlowSize"), 0.25)
@@ -901,27 +935,27 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
     gl!.uniform3fv(view.at("uGlass"), glass)
     gl!.uniform1f(view.at("uShadow"), look.shadow)
     gl!.uniform1f(view.at("uMilk"), 0.5 * 10 ** (1 - Math.min(1, Math.max(0, look.clarity))))
-    gl!.useProgram(floor.p)
-    gl!.uniform1f(floor.at("uShadowTint"), look.shadowTint)
+    if (floor) {
+      gl!.useProgram(floor.p)
+      gl!.uniform1f(floor.at("uShadowTint"), look.shadowTint)
+    }
   }
 
-  function setCube(target: ReturnType<typeof program>, frame: Frame) {
+  function setCube(target: ReturnType<typeof startProgram>, frame: Frame) {
     gl!.uniform3fv(target.at("uCube"), frame.centre)
     gl!.uniformMatrix3fv(target.at("uOrient"), false, frame.orient)
     gl!.uniform3fv(target.at("uMove"), frame.move)
   }
 
   function draw(frame: Frame) {
-    if (gl!.isContextLost()) return
-    // skip the pedestal shadow pass entirely when the pedestal is hidden
-    if (pedestal) {
+    if (gl!.isContextLost() || !compiled) return
+    if (pedestal && floor && lightTarget) {
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, lightTarget)
       gl!.viewport(0, 0, LIGHT_SIZE, LIGHT_SIZE)
       gl!.useProgram(floor.p)
       setCube(floor, frame)
       gl!.drawArrays(gl!.TRIANGLES, 0, 3)
     }
-    // the picture, into a texture (not bound for reading while drawn into), then onto the screen with smooth edges
     gl!.viewport(0, 0, canvas.width, canvas.height)
     gl!.useProgram(view.p)
     setCube(view, frame)
@@ -948,7 +982,7 @@ function createRenderer(canvas: HTMLCanvasElement, transparent: boolean, pedesta
     gl!.getExtension("WEBGL_lose_context")?.loseContext()
   }
 
-  return { draw, resize, setQuality, setRoom, setLook, dispose }
+  return { draw, resize, setQuality, setRoom, setLook, dispose, checkAndFinalize, hasFailed: () => compileFailed }
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -1155,7 +1189,7 @@ export function GlassCube({
     let flightClock = 0
     let frame = 0
     let previous: number | null = null
-    let onScreen = true
+    let onScreen = false
     const framed = (() => {
       try {
         return window.self !== window.top
@@ -1245,6 +1279,15 @@ export function GlassCube({
     const tick = (now: number) => {
       frame = 0
       if (document.hidden || !onScreen) return
+      if (!renderer.checkAndFinalize()) {
+        if (renderer.hasFailed()) {
+          canvas.remove()
+          queueMicrotask(() => setFailed(true))
+          return
+        }
+        frame = requestAnimationFrame(tick)
+        return
+      }
       if (framed && previous !== null && now - previous < 10) {
         frame = requestAnimationFrame(tick)
         return
@@ -1312,7 +1355,7 @@ export function GlassCube({
 
     const sizeWatch = new ResizeObserver(() => {
       renderer.resize()
-      render()
+      if (onScreen) render()
     })
     sizeWatch.observe(root)
     const sight = new IntersectionObserver(([entry]) => {
@@ -1442,8 +1485,10 @@ export function GlassCube({
 
     renderer.setLook(lookRef.current)
     applyRoom()
-    renderer.resize()
-    render()
+    if (renderer.checkAndFinalize()) {
+      renderer.resize()
+      render()
+    }
     request()
 
     return () => {

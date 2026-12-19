@@ -1,4 +1,4 @@
-@font-face{font-family:Inter;src:url("Inter.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url("/fonts/teconz-inter.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
 
 :root{--bg:#ffffff;--p:#f1f6ff;--line:#dbe6fb;--row:#f1f6ff;--mu:#556080;--blue:#0b4dff;--g:#5fae6e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}

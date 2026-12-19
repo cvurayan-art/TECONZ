@@ -33,7 +33,14 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#dce9fa] text-[#020c20] font-sans selection:bg-[#0755ff]/15 selection:text-[#020c20]">
-        <React.Suspense fallback={null}>
+        <React.Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="pointer-events-none sticky top-0 z-40 h-[74px] w-full sm:h-[90px] min-[761px]:hidden"
+            />
+          }
+        >
           <TeconzHeader />
         </React.Suspense>
         {children}

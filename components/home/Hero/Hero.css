@@ -6,6 +6,15 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Teconz Inter Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
 .teconz-header-slot {
   position: relative;
   z-index: 30;
@@ -25,7 +34,7 @@
   --teconz-blue: #0755ff;
   --teconz-ink: #020c20;
   --teconz-muted: #414c60;
-  font-family: "Teconz Inter", Inter, Arial, sans-serif;
+  font-family: "Teconz Inter", "Teconz Inter Fallback", Inter, Arial, sans-serif;
   color: var(--teconz-ink);
   background: #dce9fa;
   width: 100%;
@@ -79,6 +88,10 @@
   position: absolute;
   inset: 0;
   will-change: transform;
+}
+
+.teconz-hero .teconz-artwork-stage:not(.is-ready) .teconz-layer {
+  animation-play-state: paused;
 }
 
 .teconz-hero .teconz-layer-img {

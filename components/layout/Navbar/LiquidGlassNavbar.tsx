@@ -150,6 +150,7 @@ float caus(vec2 p,float t){vec2 q=p;float c=0.;for(int i=0;i<3;i++){q+=vec2(sin(
 void main(){
  vec2 p=vec2(vUv.x*uRes.x,(1.-vUv.y)*uRes.y);
  float dp=pillD(p);float dd=dropD(p);
+ if(dp>10.&&dd>10.){gl_FragColor=vec4(0.);return;}
  float h0=H(p);vec3 n=normalize(vec3(h0-H(p+vec2(1.,0.)),h0-H(p+vec2(0.,1.)),1.));
  vec3 V=vec3(0.,0.,1.);
  float spec=pow(max(dot(reflect(-normalize(vec3(-.45,-.8,.85)),n),V),0.),70.);
@@ -161,8 +162,8 @@ void main(){
  vec3 c=vec3(0.,.14,.36)*sh;float a=sh;
  float pa=clamp(pm*(fres*.5+spec*.9+spec2),0.,1.);
  c=mix(vec3(1.),irid,.5*fres)*pa+c*(1.-pa);a=pa+a*(1.-pa);
- float th=lens(dd,11.);
- float cs=caus((p+n.xy*th*18.)*.085,uTime*.9);
+ float th=dm>.001?lens(dd,11.):0.;
+ float cs=dm>.001?caus((p+n.xy*th*18.)*.085,uTime*.9):0.;
  vec3 tint=mix(vec3(.80,.95,1.),vec3(.55,.82,1.),uDark);
  float rim=dm*(1.-smoothstep(0.,8.,-dd));
  float cres=dm*smoothstep(.12,.55,dot(n.xy,normalize(vec2(.55,.85))))*smoothstep(0.,3.,-dd);
@@ -206,33 +207,70 @@ function makeState() {
   }
 }
 
-function initGL(canvas: HTMLCanvasElement) {
+type GLInitHandle = {
+  gl: WebGLRenderingContext
+  isReady: () => boolean
+  finish: () => { gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null> } | null
+  dispose: () => void
+}
+
+function initGLAsync(canvas: HTMLCanvasElement): GLInitHandle | null {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }) as WebGLRenderingContext | null
   if (!gl) return null
+  const parallel = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null
   const sh = (type: number, src: string) => {
-    const s = gl.createShader(type)!
+    const s = gl.createShader(type)
+    if (!s) return null
     gl.shaderSource(s, src)
     gl.compileShader(s)
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null
+    return s
   }
   const vs = sh(gl.VERTEX_SHADER, VERT)
   const fs = sh(gl.FRAGMENT_SHADER, FRAG)
   if (!vs || !fs) return null
-  const p = gl.createProgram()!
+  const p = gl.createProgram()
+  if (!p) return null
   gl.attachShader(p, vs)
   gl.attachShader(p, fs)
   gl.linkProgram(p)
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null
-  gl.useProgram(p)
-  const buf = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const loc = gl.getAttribLocation(p, "a")
-  gl.enableVertexAttribArray(loc)
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  const u: Record<string, WebGLUniformLocation | null> = {}
-  for (const n of ["uRes", "uDpr", "uTime", "uPill", "uBlob", "uSy", "uRip", "uMouse", "uDark", "uAmb"]) u[n] = gl.getUniformLocation(p, n)
-  return { gl, u }
+
+  let finalized = false
+  let cached: { gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null> } | null = null
+
+  const isReady = () => {
+    if (finalized) return true
+    if (!parallel) return true
+    return Boolean(gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))
+  }
+
+  const finish = () => {
+    if (finalized) return cached
+    finalized = true
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null
+    gl.useProgram(p)
+    const buf = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(p, "a")
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    const u: Record<string, WebGLUniformLocation | null> = {}
+    for (const n of ["uRes", "uDpr", "uTime", "uPill", "uBlob", "uSy", "uRip", "uMouse", "uDark", "uAmb"]) {
+      u[n] = gl.getUniformLocation(p, n)
+    }
+    cached = { gl, u }
+    return cached
+  }
+
+  const dispose = () => {
+    try {
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+      gl.deleteProgram(p)
+    } catch {}
+  }
+
+  return { gl, isReady, finish, dispose }
 }
 
 function supportsRefraction() {
@@ -265,7 +303,7 @@ export function LiquidNavbar({
   const iconRefs = React.useRef<(HTMLSpanElement | null)[]>([])
   const audio = React.useRef<AudioContext | null>(null)
   const st = React.useRef(makeState())
-  const [gl, setGl] = React.useState<"on" | "off">("on")
+  const [gl, setGl] = React.useState<"on" | "off">("off")
   const [refract, setRefract] = React.useState(false)
   const [fx, setFx] = React.useState({ i: -1, n: 0 })
   const dark = tone === "dark" ? 1 : 0
@@ -437,26 +475,65 @@ export function LiquidNavbar({
         cv.style.height = `${Hh}px`
       }
     }
+    if (!s.glc) draw()
     loop()
-  }, [current, loop])
+  }, [current, draw, loop])
 
   React.useEffect(() => {
     const s = st.current
     s.reduce = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    const cv = canvasRef.current
-    s.glc = cv ? initGL(cv) : null
     queueMicrotask(() => {
       setRefract(supportsRefraction())
-      if (!s.glc) setGl("off")
     })
-    const lost = (e: Event) => { e.preventDefault(); s.glc = null; setGl("off") }
+    const cv = canvasRef.current
+    let disposed = false
+    let pollRaf = 0
+    let handle: GLInitHandle | null = null
+
+    const lost = (e: Event) => {
+      e.preventDefault()
+      s.glc = null
+      setGl("off")
+    }
     cv?.addEventListener("webglcontextlost", lost)
+
+    const finalizeGL = () => {
+      if (disposed || !handle) return
+      if (!handle.isReady()) {
+        pollRaf = requestAnimationFrame(finalizeGL)
+        return
+      }
+      const ctx = handle.finish()
+      if (disposed) return
+      if (ctx) {
+        s.glc = ctx
+        setGl("on")
+        loop()
+      } else {
+        setGl("off")
+      }
+    }
+
+    // Start shader compilation after initial commit/paint; poll non-blockingly if KHR_parallel_shader_compile is present
+    pollRaf = requestAnimationFrame(() => {
+      if (disposed || !cv) return
+      handle = initGLAsync(cv)
+      if (!handle) {
+        setGl("off")
+        return
+      }
+      finalizeGL()
+    })
+
     const io = new IntersectionObserver(([e]) => { s.visible = e.isIntersecting; if (s.visible) loop() })
     if (navRef.current) io.observe(navRef.current)
     const vis = () => { s.visible = document.visibilityState === "visible"; if (s.visible) loop() }
     document.addEventListener("visibilitychange", vis)
     return () => {
+      disposed = true
+      if (pollRaf) cancelAnimationFrame(pollRaf)
       cv?.removeEventListener("webglcontextlost", lost)
+      handle?.dispose()
       io.disconnect()
       document.removeEventListener("visibilitychange", vis)
       cancelAnimationFrame(s.raf)
