@@ -24,7 +24,7 @@ export default function StudioSection() {
     <section id="about" className={styles.studio} aria-labelledby="studio-title">
       <div className={styles.layout}>
         <div className={styles.art} aria-hidden="true">
-          <Image src="/images/shared/tc-blueprint.svg" alt="" width={1380} height={920} unoptimized />
+          <Image src="/images/shared/tc-blueprint.svg" alt="" width={1380} height={920} loading="eager" decoding="sync" unoptimized />
         </div>
 
         <div className={styles.copy}>
