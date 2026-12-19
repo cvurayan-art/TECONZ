@@ -4,7 +4,7 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, CheckCircle2, Sparkles, X, ZoomIn } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CheckCircle2, Sparkles, X, ZoomIn } from "lucide-react"
 import GlassFolder, { type FolderFile } from "@/components/work/FolderCards/GlassFolderCards"
 import ProjectViewer, { type WorkFile } from "./ProjectViewer"
 import "./ProjectViewer.css"
@@ -33,6 +33,8 @@ export function TeconzWork() {
     trigger: HTMLElement | null
   } | null>(null)
   const [activeStrategy, setActiveStrategy] = React.useState<CampaignStrategyCard | null>(null)
+  const [enlargedStrategyAnalytics, setEnlargedStrategyAnalytics] =
+    React.useState<CampaignStrategyCard | null>(null)
   const [folderWidth, setFolderWidth] = React.useState(320)
   const folderWrapRefs = React.useRef<Record<string, HTMLDivElement | null>>({})
   const pendingOpenRef = React.useRef<{
@@ -76,6 +78,7 @@ export function TeconzWork() {
       : WORK_PROJECTS.filter((project) => project.category === activeCategory)
 
   const visibleStrategy = activeStrategy
+  const visibleStrategyLightbox = enlargedStrategyAnalytics
   const visibleSeo = activeSeo
   const visibleSeoLightbox = enlargedSeoImage
   const visibleAutomation = activeAutomation
@@ -283,6 +286,7 @@ export function TeconzWork() {
   }, [visibleAutomation, visibleAutomationLightbox, closeAutomationModal])
 
   const closeStrategyModal = React.useCallback(() => {
+    setEnlargedStrategyAnalytics(null)
     setActiveStrategy(null)
     const trigger = strategyTriggerRef.current
     if (trigger) {
@@ -293,7 +297,7 @@ export function TeconzWork() {
   }, [])
 
   React.useEffect(() => {
-    if (!visibleStrategy) return
+    if (!visibleStrategy && !visibleStrategyLightbox) return
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     if (modalDialogRef.current) modalDialogRef.current.scrollTop = 0
@@ -304,7 +308,11 @@ export function TeconzWork() {
       if (event.key === "Escape") {
         event.preventDefault()
         event.stopImmediatePropagation()
-        closeStrategyModal()
+        if (visibleStrategyLightbox) {
+          setEnlargedStrategyAnalytics(null)
+        } else {
+          closeStrategyModal()
+        }
       }
     }
     window.addEventListener("keydown", onModalKeyDown, true)
@@ -313,7 +321,7 @@ export function TeconzWork() {
       window.removeEventListener("keydown", onModalKeyDown, true)
       document.body.style.overflow = prevOverflow
     }
-  }, [visibleStrategy, closeStrategyModal])
+  }, [visibleStrategy, visibleStrategyLightbox, closeStrategyModal])
 
   React.useEffect(() => {
     if (!selectedFile) return
@@ -733,12 +741,25 @@ export function TeconzWork() {
                 <p className="text-[12px] font-semibold leading-[1.4] tracking-[0.015em] text-[#165ea3]">
                   {visibleStrategy.category}
                 </p>
-                <h2
-                  id="pm-strategy-detail-title"
-                  className="mb-2 mt-[5px] text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] min-[821px]:text-[26px]"
-                >
-                  {visibleStrategy.title}
-                </h2>
+                <div className="mb-2 mt-[5px] flex flex-wrap items-center justify-between gap-2">
+                  <h2
+                    id="pm-strategy-detail-title"
+                    className="text-[24px] font-bold leading-[1.12] tracking-[-0.047em] text-[#061f45] min-[821px]:text-[26px]"
+                  >
+                    {visibleStrategy.title}
+                  </h2>
+                  {visibleStrategy.url ? (
+                    <a
+                      href={visibleStrategy.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#cce0ff] bg-white px-3 py-1 text-[12px] font-semibold text-[#165ea3] transition-colors hover:bg-[#e5f1ff]"
+                    >
+                      <span>Visit store</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+                    </a>
+                  ) : null}
+                </div>
                 <h3 className="mb-1.5 mt-5 text-[18px] font-bold leading-[1.3] tracking-[-0.02em] text-[#061f45]">
                   {visibleStrategy.detailTitle}
                 </h3>
@@ -752,6 +773,87 @@ export function TeconzWork() {
                   {visibleStrategy.test}
                 </p>
               </div>
+            </div>
+
+            {visibleStrategy.analyticsImage ? (
+              <div className="border-t border-[#e1ebf8] px-[21px] pb-[26px] pt-5 min-[821px]:px-[30px] min-[821px]:pb-[30px]">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#165ea3]">
+                    {visibleStrategy.analyticsCaption ?? "Verified Shopify Analytics"}
+                  </p>
+                  <span className="text-[11.5px] font-medium text-[#405b7d]">
+                    Click screenshot to enlarge
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Enlarge ${visibleStrategy.title} analytics screenshot`}
+                  onClick={() => setEnlargedStrategyAnalytics(visibleStrategy)}
+                  className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[14px] border border-[#dce8f8] bg-white p-2 shadow-sm transition-colors hover:border-[#9ec4f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1372cf]"
+                >
+                  <Image
+                    src={visibleStrategy.analyticsImage}
+                    alt={visibleStrategy.analyticsAlt ?? `${visibleStrategy.title} Shopify analytics`}
+                    width={visibleStrategy.analyticsWidth ?? 1600}
+                    height={visibleStrategy.analyticsHeight ?? 1000}
+                    unoptimized
+                    className="block h-auto max-h-[38vh] w-full rounded-[10px] object-contain"
+                  />
+                  <span className="absolute bottom-3.5 right-3.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#d7e6f9] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#061f45] shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:text-[#0755ff]">
+                    <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
+                    <span>Enlarge Screenshot</span>
+                  </span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Performance Marketing Analytics Fullscreen Lightbox */}
+      {visibleStrategyLightbox && visibleStrategyLightbox.analyticsImage ? (
+        <div
+          data-gf-keep-open="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setEnlargedStrategyAnalytics(null)
+            }
+          }}
+          className="fixed inset-0 z-[60] grid place-items-center bg-[#031a36]/80 p-3 backdrop-blur-md sm:p-6"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${visibleStrategyLightbox.title} enlarged analytics screenshot`}
+            className="relative flex max-h-[94dvh] w-full max-w-[1160px] flex-col overflow-hidden rounded-[22px] border border-white/90 bg-white p-3 shadow-[0_28px_72px_rgba(3,26,54,0.45)] sm:p-5"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+              <div className="min-w-0 text-left">
+                <p className="truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#165ea3]">
+                  {visibleStrategyLightbox.analyticsCaption ?? visibleStrategyLightbox.category}
+                </p>
+                <p className="truncate text-[16px] font-bold text-[#061f45] sm:text-[18px]">
+                  {visibleStrategyLightbox.title} — Performance Analytics
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close enlarged analytics screenshot"
+                onClick={() => setEnlargedStrategyAnalytics(null)}
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e6fa] bg-[#f5f9ff] text-[#061f45] transition-colors hover:bg-[#e7f2ff]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+            </div>
+            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[14px] border border-[#e3effd] bg-[#f8fbff] p-2">
+              <Image
+                src={visibleStrategyLightbox.analyticsImage}
+                alt={visibleStrategyLightbox.analyticsAlt ?? `${visibleStrategyLightbox.title} analytics`}
+                width={visibleStrategyLightbox.analyticsWidth ?? 1600}
+                height={visibleStrategyLightbox.analyticsHeight ?? 1000}
+                unoptimized
+                className="max-h-[78dvh] w-auto max-w-full rounded-[10px] object-contain"
+              />
             </div>
           </div>
         </div>

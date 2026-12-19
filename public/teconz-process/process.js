@@ -341,12 +341,15 @@ function morph(meshA,meshB,poseA,poseB,v,w,h) {
 function sceneAt(meshes,ms,w,h) {
   const i=Math.floor(ms/BEAT)%4, p=(ms%BEAT)/BEAT;
   const yaw=.127+Math.PI*ms/DURATION;
-  const pose=poseAt(meshes[i],i,p,w,h);
+  const cur=meshes[i];
+  if(!cur)return null;
+  const pose=poseAt(cur,i,p,w,h);
   const dist=p<.5?p*BEAT:(p-1)*BEAT;
   const result={i,pose,yaw,width:pose.width,height:pose.height,opacity:1,dust:0,dots:null};
   if(Math.abs(dist)>=HALF_MORPH)return result;
   const v=.5+.5*dist/HALF_MORPH;
   const a=p<.5?(i+3)%4:i, b=(a+1)%4;
+  if(!meshes[a]||!meshes[b])return result;
   const from=i===a?pose:poseAt(meshes[a],a,1+dist/BEAT,w,h);
   const to=i===b?pose:poseAt(meshes[b],b,dist/BEAT,w,h);
   const k=curve(.29,.72,v);
@@ -364,7 +367,8 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
 const win=$('.win'),frame=$('#sel'),feed=$('#feed'),stage=$('.stage'),poster=$('#poster');
 const floor=$('.floor'),grid=floor.getContext('2d'),sparks=$('#particles'),dust=sparks.getContext('2d');
-let model=$('#model'),paint,hardware=false,meshes;
+let model=$('#model'),paint,hardware=false,prepared=false;
+const meshes=[null,null,null,null],meshJobs=[null,null,null,null];
 let active=-1,time=0,isRunning=false,started=false,inView=false,raf=0,lastTime=0;
 let mode='edit',messageRows=[];
 const events=[100,2230,4650,6070,9280,10950,12440,14450];
@@ -479,8 +483,9 @@ function particles(a){
 function renderObject(ms) {
   if(!width||active<0)return;
   let w,h;
-  if(meshes) {
-    const a=sceneAt(meshes,ms,width,height);
+  const scene=meshes[active]?sceneAt(meshes,ms,width,height):null;
+  if(scene) {
+    const a=scene;
     ground(a.yaw+turns*Math.PI);
     if(a.opacity>.001)paint(meshes[a.i],a.pose,width,height);
     model.style.opacity=a.opacity;
@@ -492,6 +497,7 @@ function renderObject(ms) {
     const ratio=[.94,1.32,1.38,1.086][active];
     w=Math.min(cssH*ratio,cssW)*.94;h=w/ratio;
     ground(.24+ms/DURATION*Math.PI);
+    poster.src=files[active];
     poster.style.width=w+'px';poster.style.height=h+'px';
     poster.hidden=false;
   }
@@ -519,7 +525,8 @@ const stepButtons=STEPS.map(([label,copy],index)=>{
 function showStep(i){
   active=i;
   frame.dataset.step=i;
-  if(!meshes)poster.src=files[i];
+  if(!meshes[i])poster.src=files[i];
+  if(prepared)ensureStep(i);
   $('#keyword').textContent=STEPS[i][0];$('#detail').textContent=STEPS[i][1];
   model.setAttribute('aria-label',STEPS[i][0]+'. '+titles[i]);
   stepButtons.forEach((b,j)=>{
@@ -597,6 +604,8 @@ function schedule(){
   control();
 }
 function go(i,running){
+  if(!prepared)prepareDemo();
+  else ensureStep(i);
   started=true;
   resetChat();
   time=i*BEAT+(running?840:2350);
@@ -794,21 +803,59 @@ questionList.addEventListener('keydown',e=>{
 });
 showPrompts(defaults);
 
-prepareCanvas(true);
+function ensureStep(i) {
+  if(i<0||i>3)return Promise.resolve(null);
+  if(meshes[i])return Promise.resolve(meshes[i]);
+  if(!meshJobs[i]){
+    meshJobs[i]=fetch('models/step-'+i+'.json')
+      .then(r=>{if(!r.ok)throw new Error('step '+i+' '+r.status);return r.json();})
+      .then(decodeMesh)
+      .then(m=>{
+        meshes[i]=m;
+        if(active===i&&width)resize();
+        return m;
+      });
+  }
+  return meshJobs[i];
+}
+
+function prepareDemo() {
+  if(prepared)return;
+  prepared=true;
+  prepareCanvas(true);
+  const first=Math.max(0,stepLink(),active);
+  resize();
+  const firstReady=ensureStep(first).then(()=>{
+    if(width)resize();
+    if(inView&&!started)enter();
+  }).catch(()=>showNotice('This browser is showing the still models.'));
+  firstReady.finally(()=>{
+    [1,2,3].reduce((p,offset)=>p.then(()=>{
+      const idx=(first+offset)%4;
+      return ensureStep(idx).catch(()=>{});
+    }),Promise.resolve());
+  });
+}
+
 showStep(Math.max(0,stepLink()));
 time=active*BEAT+840;
-setView('edit');resize();
-const ready=Promise.all(geometry.map(decodeMesh)).then(list=>{
-  meshes=list;
-  resize();
-}).catch(()=>showNotice('This browser is showing the still models.'));
-new ResizeObserver(resize).observe(stage);
+setView('edit');
+if(stepLink()>=0||window.parent===window)prepareDemo();
+window.addEventListener('message',event=>{
+  if(event.origin===window.location.origin&&event.data&&event.data.type==='teconz:prepare')prepareDemo();
+});
+win.addEventListener('pointerdown',prepareDemo,{once:true,passive:true});
+win.addEventListener('keydown',prepareDemo,{once:true});
+new ResizeObserver(()=>{if(prepared)resize()}).observe(stage);
 const watch=new IntersectionObserver(([entry])=>{
   inView=entry.isIntersecting;
-  if(inView&&!started)ready.then(enter);
+  if(inView){
+    prepareDemo();
+    if(!started&&meshes[active])enter();
+  }
   schedule();
 },{threshold:.05});
 watch.observe(win);
 document.addEventListener('visibilitychange',schedule);
-window.addEventListener('hashchange',()=>{if(stepLink()>=0)jump(stepLink())});
+window.addEventListener('hashchange',()=>{if(stepLink()>=0){prepareDemo();jump(stepLink())}});
 motionSetting.addEventListener('change',()=>go(Math.max(0,active),!motionSetting.matches));

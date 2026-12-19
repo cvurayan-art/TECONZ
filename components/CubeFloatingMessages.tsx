@@ -176,7 +176,7 @@ export default function CubeFloatingMessages() {
     let elapsed = 0;
     let lastNow = 0;
     let rafId = 0;
-    let inView = true;
+    let inView = false;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const drawFrame = (t: number) => {

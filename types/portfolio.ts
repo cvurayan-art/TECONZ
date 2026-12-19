@@ -21,6 +21,7 @@ export type CampaignStrategyCard = {
   id: string
   title: string
   category: string
+  url?: string
   image: string
   imageWidth: number
   imageHeight: number
@@ -31,6 +32,11 @@ export type CampaignStrategyCard = {
   detail: string
   test: string
   frameGradient: string
+  analyticsImage?: string
+  analyticsWidth?: number
+  analyticsHeight?: number
+  analyticsAlt?: string
+  analyticsCaption?: string
 }
 
 export type SeoProject = {
