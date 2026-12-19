@@ -117,7 +117,7 @@ export function SelectedWork({images,workHref='/work'}:{images:ThreeStrings;work
           <div className="tcm-holder"><button type="button" className={'tcm-frame '+(i===1?'tcm-poster':'')} aria-label={'Enlarge '+project.title}
             onPointerDown={()=>{swiped.current=false}} onClick={e=>{if(e.detail && swiped.current){swiped.current=false;return} dialogue.current?.showModal()}}>
             {i!==1&&<span aria-hidden="true" className="tcm-bar"><i/><i/><i/><span>{project.label}</span></span>}
-            <img src={images[i]} width={project.width} height={project.height} loading="lazy" draggable={false} alt={project.alt}/>
+            <img src={images[i]} width={project.width} height={project.height} loading="eager" decoding="sync" draggable={false} alt={project.alt}/>
           </button></div>
         </article>)}
       </div>
@@ -129,7 +129,7 @@ export function SelectedWork({images,workHref='/work'}:{images:ThreeStrings;work
     </div>
     <dialog ref={dialogue} className="tcm-lightbox" aria-label={current.title} onClick={e=>{if(e.currentTarget===e.target) dialogue.current?.close()}}>
       <div><strong>{current.title}</strong><button type="button" aria-label="Close project image" onClick={()=>dialogue.current?.close()}><Icon name="close"/></button></div>
-      <img src={images[index]} alt={current.alt} loading="lazy"/>
+      <img src={images[index]} alt={current.alt} loading="eager" decoding="sync"/>
     </dialog>
   </section>;
 }

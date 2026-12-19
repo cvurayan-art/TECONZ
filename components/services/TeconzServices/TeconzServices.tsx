@@ -273,6 +273,9 @@ export function TeconzServices() {
                 height={showcase.imageHeight}
                 sizes="(max-width: 1023px) calc(100vw - 64px), 540px"
                 priority={isPriority}
+                loading="eager"
+                decoding="sync"
+                unoptimized
                 className="block h-full w-full object-cover"
               />
             </div>
@@ -290,7 +293,9 @@ export function TeconzServices() {
                   width={showcase.imageWidth}
                   height={showcase.imageHeight}
                   sizes="(max-width: 1023px) calc(100vw - 64px), 540px"
-                  loading={isPriority ? "eager" : "lazy"}
+                  loading="eager"
+                  decoding="sync"
+                  unoptimized
                   className="block h-full w-full object-contain"
                 />
               </div>
@@ -314,7 +319,9 @@ export function TeconzServices() {
                 width={showcase.imageWidth}
                 height={showcase.imageHeight}
                 sizes="(max-width: 1023px) calc(100vw - 64px), 540px"
-                loading={isPriority ? "eager" : "lazy"}
+                loading="eager"
+                decoding="sync"
+                unoptimized
                 className="block h-full w-full object-cover"
               />
             </div>
@@ -662,6 +669,7 @@ export function TeconzServices() {
                 width={previewItem.imageWidth}
                 height={previewItem.imageHeight}
                 sizes="(max-width: 860px) calc(100vw - 48px), 760px"
+                unoptimized
                 className="mx-auto max-h-[62dvh] w-auto max-w-full object-contain"
               />
             </div>
