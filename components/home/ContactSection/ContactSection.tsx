@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import CubeFloatingMessages from "@/components/CubeFloatingMessages";
 import { TeconzFooter } from "@/components/layout/Footer/Footer";
 import "./ContactSection.css";
 
@@ -60,6 +61,7 @@ export default function ContactSection() {
                 aria-label="Interactive 3D frosted glass cube in TECONZ blue"
               />
             ) : null}
+            <CubeFloatingMessages />
           </div>
         </div>
       </section>

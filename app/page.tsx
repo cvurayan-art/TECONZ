@@ -11,7 +11,7 @@ export default function Home() {
       <TeconzHero />
       <ServicesExplorer />
       <WhyTeconz />
-      <section id="process" className="w-full bg-[#e8f0fd]">
+      <section id="process" className="w-full bg-[#f6f9ff]">
         <TeconzProcess />
       </section>
       <StudioSection />

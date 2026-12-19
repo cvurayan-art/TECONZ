@@ -1,8 +1,8 @@
-@font-face{font-family:Inter;src:url("/fonts/teconz-inter.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url("Inter.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
 
 :root{--bg:#ffffff;--p:#f1f6ff;--line:#dbe6fb;--row:#f1f6ff;--mu:#556080;--blue:#0b4dff;--g:#5fae6e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:#e8f0fd;color:#0a1330;line-height:1.5}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f6f9ff;color:#0a1330;line-height:1.5}
 .sec{padding:80px 24px}
 .win{max-width:1180px;margin:0 auto;border:1px solid #d4e0fa;border-radius:22px;background:var(--bg);overflow:hidden;box-shadow:0 40px 80px -30px rgba(11,77,255,.35)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
@@ -92,7 +92,7 @@ h3 span{display:block}
 .shadow{position:absolute;left:0;width:100%;bottom:-4%;height:22%;z-index:-1;background:radial-gradient(ellipse,#102d6647,transparent 71%);filter:blur(5px)}
 #model{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 8px #1f4b9c24)}
 .giz{position:absolute;right:0;bottom:15px;width:46px;height:46px;border-radius:12px;background:#ffffffea;border:1px solid #d4e0fa}
-.process{border:1px solid var(--line);border-radius:14px;margin:4px 17px 17px;padding:14px 16px 12px;background:#fffffff5}
+.process{border:0;margin:4px 17px 17px;padding:14px 16px 12px;background:transparent}
 .stps{display:flex;flex-flow:row nowrap;align-items:center;list-style:none;gap:2px;margin:0;padding:0}
 .stps li{display:flex;align-items:center;flex:1 1 auto}
 .stps li:last-child{flex:0 0 auto}
@@ -133,7 +133,7 @@ h3 span{display:block}
 @media(max-width:860px){.sec{padding:12px 9px}}
 @container editor (max-width:565px){
  .win{border-radius:16px}.top{padding:8px 9px;gap:6px;font-size:11.5px}.top .l{gap:4px}.top b{font-size:12px}.top .r{gap:5px;flex:0}.pb{padding:8px 9px}
- .body{height:clamp(488px,calc(100svh - 48px),640px)}
+ .body{height:448px}
  .side{flex-basis:46%}
  .stabs{padding:8px 6px 0;gap:4px}.stabs button{font-size:clamp(10px,3.1cqi,12px);padding:0 2.2cqi;min-height:33px;border-radius:6px}
  .ey{font-size:clamp(8.2px,2.38cqi,10.5px);letter-spacing:.065em;margin-bottom:6px}
@@ -154,11 +154,11 @@ h3 span{display:block}
  h3{font-size:clamp(18px,5.72cqi,25px);line-height:1.07;letter-spacing:-.05em}
  .stage{margin:0 4px}.tag{font-size:10px;gap:4px;padding:4px 5px;bottom:calc(100% + 4px)}
  .tag small{font-size:8px}.hd{height:5px;width:5px}.sel{width:min(90cqw,calc((100cqh - 45px)*var(--ratio,.88)))}
- .process{margin:3px 6px 7px;padding:8px;border-radius:10px}
- .stps{display:block;position:relative}.stps:before{content:"";position:absolute;background:#c9d9f8;top:17px;bottom:17px;left:9px;width:1px}
- .stps li{position:relative;display:block}.step{width:100%;font-size:clamp(13px,3.88cqi,16px);min-height:clamp(30px,4.6svh,41px);gap:8px}
+ .process{margin:3px 6px 6px;padding:7px 8px;border-radius:10px}
+ .stps{display:block;position:relative}.stps:before{content:"";position:absolute;background:#c9d9f8;top:14px;bottom:14px;left:9px;width:1px}
+ .stps li{position:relative;display:block}.step{width:100%;font-size:clamp(13px,3.88cqi,16px);min-height:28px;gap:8px}
  .step em{width:19px;height:19px;font-size:10px}.step[aria-current=step] em{box-shadow:0 0 0 3px #e3ecff}
- #detail{display:none}.step[aria-current=step]+.caption{display:block;color:#4e5d79;font-size:clamp(11px,3.15cqi,13px);line-height:1.34;letter-spacing:-.012em;padding:1px 0 5px 27px;margin:0;min-height:5.65em}
+ #detail,.caption,.step[aria-current=step]+.caption{display:none!important}
  .rp{font-size:13px;min-height:42px;margin-top:12px;padding:10px 20px}
  .source{font-size:11px}.source>div{padding:8px;flex-wrap:wrap;gap:6px}.source pre{padding:7px}
 }
@@ -184,12 +184,13 @@ h3 span{display:block}
  .inp{padding:8px 12px}.ir{margin-top:0}.ir button{width:33px;height:33px}
  .viewtop{padding-top:18px}.feed{gap:7px}.ai,.u{font-size:13.5px}
 }
-@media(max-height:625px){
+@media(max-height:625px) and (min-width:584px){
  .sec,.sec:target{padding-block:5px}.body{height:clamp(430px,calc(100svh - 28px),540px)}
  .rp{margin-top:8px;min-height:38px;padding-block:7px}.step{min-height:27px}
  .step[aria-current=step]+.caption{min-height:4.4em;padding:0 0 3px 21px}
  .tag{font-size:9px}.viewtop{padding-top:7px}
 }
+@media(max-width:640px){.sec{padding:12px 9px}}
 @media(prefers-reduced-motion:reduce){.sel{transition:none}}
 /* The drawing surface stays fixed while the projected selection changes size. */
 .floor{display:block;width:100%;height:100%;mask-image:linear-gradient(transparent 26%,#000 65%,#000)}
@@ -248,8 +249,8 @@ h3 span{display:block}
   #ask-form{padding:8px}
   #prompts{gap:4px;padding-top:0;padding-bottom:6px}
   #prompts button{font-size:11.5px;padding:6px 9px;letter-spacing:-.01em}
-  #message{min-height:2.55em;font-size:13px;letter-spacing:-.01em}
-  #message::placeholder{font-size:12px}
+  #message{min-height:0;font-size:12.5px;line-height:1.35;letter-spacing:-.01em}
+  #message::placeholder{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #ask-form :is(#questions,#reset-chat){font-size:11px;gap:2px;padding:0}
   #ask-form #send{width:30px;height:30px}
   #reset-chat span{display:none}

@@ -112,6 +112,7 @@
 
 /* 3D Glass Cube stage replacing the explorer on the right */
 .tc-cube-stage {
+  position: relative;
   width: 100%;
   height: clamp(300px, 28vw, 390px);
   background: transparent;
@@ -121,6 +122,20 @@
   .tc-cube-stage {
     height: clamp(260px, 70vw, 330px);
   }
+}
+
+.tc-cube-messages {
+  position: absolute;
+  inset: -80px 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+.tc-cube-messages-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* The explorer uses the section background as its canvas. */

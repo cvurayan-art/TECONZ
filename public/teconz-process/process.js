@@ -347,7 +347,6 @@ function sceneAt(meshes,ms,w,h) {
   if(Math.abs(dist)>=HALF_MORPH)return result;
   const v=.5+.5*dist/HALF_MORPH;
   const a=p<.5?(i+3)%4:i, b=(a+1)%4;
-  if(!meshes[a]||!meshes[b])return result;
   const from=i===a?pose:poseAt(meshes[a],a,1+dist/BEAT,w,h);
   const to=i===b?pose:poseAt(meshes[b],b,dist/BEAT,w,h);
   const k=curve(.29,.72,v);
@@ -365,7 +364,7 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
 const win=$('.win'),frame=$('#sel'),feed=$('#feed'),stage=$('.stage'),poster=$('#poster');
 const floor=$('.floor'),grid=floor.getContext('2d'),sparks=$('#particles'),dust=sparks.getContext('2d');
-let model=$('#model'),paint=null,hardware=false,meshes=[null,null,null,null];
+let model=$('#model'),paint,hardware=false,meshes;
 let active=-1,time=0,isRunning=false,started=false,inView=false,raf=0,lastTime=0;
 let mode='edit',messageRows=[];
 const events=[100,2230,4650,6070,9280,10950,12440,14450];
@@ -480,8 +479,7 @@ function particles(a){
 function renderObject(ms) {
   if(!width||active<0)return;
   let w,h;
-  const currentMesh=meshes[active];
-  if(currentMesh&&paint) {
+  if(meshes) {
     const a=sceneAt(meshes,ms,width,height);
     ground(a.yaw+turns*Math.PI);
     if(a.opacity>.001)paint(meshes[a.i],a.pose,width,height);
@@ -493,10 +491,9 @@ function renderObject(ms) {
   } else {
     const ratio=[.94,1.32,1.38,1.086][active];
     w=Math.min(cssH*ratio,cssW)*.94;h=w/ratio;
-    if(prepared||inView)ground(.24+ms/DURATION*Math.PI);
+    ground(.24+ms/DURATION*Math.PI);
     poster.style.width=w+'px';poster.style.height=h+'px';
     poster.hidden=false;
-    particles({dots:null,dust:0});
   }
   frame.style.width=w+'px';
   frame.style.height=h+'px';
@@ -522,8 +519,7 @@ const stepButtons=STEPS.map(([label,copy],index)=>{
 function showStep(i){
   active=i;
   frame.dataset.step=i;
-  if(!meshes[i]||!paint)poster.src=files[i];
-  if(prepared&&!meshes[i])ensureStep(i);
+  if(!meshes)poster.src=files[i];
   $('#keyword').textContent=STEPS[i][0];$('#detail').textContent=STEPS[i][1];
   model.setAttribute('aria-label',STEPS[i][0]+'. '+titles[i]);
   stepButtons.forEach((b,j)=>{
@@ -578,11 +574,6 @@ function draw(){
   chat(motionSetting.matches&&!isRunning?(i+1)*BEAT-1:time);
 }
 function control(){
-  const play=$('#play');
-  play.querySelector('span').textContent=isRunning?'Agent is editing':'Paused';
-  play.setAttribute('aria-label',isRunning?'Pause animation':'Play animation');
-  play.title=play.getAttribute('aria-label');
-  play.querySelector('path').setAttribute('d',isRunning?'M2 1h3v10H2zM7 1h3v10H7z':'M2 1L11 6 2 11Z');
   win.classList.toggle('paused',!isRunning);
 }
 function tick(now){
@@ -612,12 +603,7 @@ function go(i,running){
   isRunning=running;
   draw();schedule();
 }
-function jump(i){ensurePrepared();ensureStep(i);go(i,started?isRunning:!motionSetting.matches)}
-$('#play').onclick=()=>{
-  started=true;
-  if(!isRunning&&motionSetting.matches)resetChat();
-  isRunning=!isRunning;schedule();
-};
+function jump(i){go(i,started?isRunning:!motionSetting.matches)}
 all('.stabs button').forEach((b,i,arr)=>{
   b.onclick=()=>panel(b.dataset.p);
   b.onkeydown=e=>{
@@ -662,6 +648,14 @@ function enter(){
 const agentPanel=$('#p-agent'), thread=$('#conversation'), ask=$('#ask-form');
 const input=$('#message'), starters=$('#prompts'), resetButton=$('#reset-chat');
 const browse=$('#questions'), questionList=$('#question-list');
+const mobileInputQuery=matchMedia('(max-width: 640px)');
+function syncPlaceholder(){
+  const isMobile=mobileInputQuery.matches||location.hash.toLowerCase()==='#mobile'||win.clientWidth<=565;
+  input.placeholder=isMobile?'Type a message':'Type a message or / for questions';
+}
+mobileInputQuery.addEventListener('change',syncPlaceholder);
+new ResizeObserver(syncPlaceholder).observe(win);
+syncPlaceholder();
 const defaults=questions('hello','services','pricing');
 let threadContext={}, pending=null, lastPrompts=defaults;
 function showPrompts(items) {
@@ -800,67 +794,21 @@ questionList.addEventListener('keydown',e=>{
 });
 showPrompts(defaults);
 
-const stepPromises=[null,null,null,null];
-let prepared=false;
-let prefetchStarted=false;
-
-function ensureStep(i){
-  if(i<0||i>3)return Promise.resolve(null);
-  if(meshes[i])return Promise.resolve(meshes[i]);
-  if(stepPromises[i])return stepPromises[i];
-  stepPromises[i]=fetch('models/step-'+i+'.json')
-    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(decodeMesh)
-    .then(mesh=>{meshes[i]=mesh;if(active===i)resize();return mesh;})
-    .catch(()=>{showNotice('This browser is showing the still models.');return null;});
-  return stepPromises[i];
-}
-
-function prefetchRemaining(first){
-  if(prefetchStarted)return;
-  prefetchStarted=true;
-  const order=[0,1,2,3].filter(k=>k!==first);
-  let chain=Promise.resolve();
-  for(const k of order){
-    chain=chain.then(()=>new Promise(r=>setTimeout(r,40))).then(()=>ensureStep(k));
-  }
-}
-
-function ensurePrepared(){
-  if(!paint){
-    prepareCanvas(true);
-    resize();
-  }
-  const first=Math.max(0,active);
-  if(!prepared){
-    prepared=true;
-    ensureStep(first).then(()=>prefetchRemaining(first));
-  }else if(!meshes[first]){
-    ensureStep(first);
-  }
-}
-
+prepareCanvas(true);
 showStep(Math.max(0,stepLink()));
 time=active*BEAT+840;
 setView('edit');resize();
+const ready=Promise.all(geometry.map(decodeMesh)).then(list=>{
+  meshes=list;
+  resize();
+}).catch(()=>showNotice('This browser is showing the still models.'));
 new ResizeObserver(resize).observe(stage);
 const watch=new IntersectionObserver(([entry])=>{
   inView=entry.isIntersecting;
-  if(inView){
-    ensurePrepared();
-    if(!started)enter();
-  }
+  if(inView&&!started)ready.then(enter);
   schedule();
 },{threshold:.05});
 watch.observe(win);
-window.addEventListener('message',e=>{
-  if(e.origin===location.origin&&e.data&&e.data.type==='teconz:prepare')ensurePrepared();
-});
-try{
-  if(window.self===window.top||stepLink()>=0)ensurePrepared();
-}catch{
-  ensurePrepared();
-}
 document.addEventListener('visibilitychange',schedule);
 window.addEventListener('hashchange',()=>{if(stepLink()>=0)jump(stepLink())});
 motionSetting.addEventListener('change',()=>go(Math.max(0,active),!motionSetting.matches));
