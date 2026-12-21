@@ -5,7 +5,6 @@ import Link from "next/link"
 import { ArrowRight, Compass, Cpu, Layers, ShieldCheck, Sparkles } from "lucide-react"
 import BlueprintLogo from "@/components/shared/Logo/BlueprintLogo"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
-import { LEADERS } from "@/data/team/leaders"
 
 const STORY_CHAPTERS = [
   {
@@ -240,23 +239,6 @@ export function TeconzAbout() {
                   production code, conversion strategy, and practical AI from
                   day one.
                 </p>
-
-                {/* Leadership Quick Tags inside Story */}
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {LEADERS.map((leader) => (
-                    <Link
-                      key={leader.slug}
-                      href={`/team/${leader.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/80 px-3 py-1.5 text-[12.5px] font-medium text-[#020c20] shadow-sm transition-colors hover:border-[#0755ff]/40 hover:text-[#0755ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0755ff]"
-                    >
-                      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#0755ff]">
-                        {leader.shortRole}
-                      </span>
-                      <span aria-hidden="true" className="text-[#94a4b8]">·</span>
-                      <span className="font-semibold">{leader.name}</span>
-                    </Link>
-                  ))}
-                </div>
               </div>
 
               <div className="flex flex-col justify-center gap-4 lg:col-span-7">
@@ -298,19 +280,13 @@ export function TeconzAbout() {
                 Who founded TECONZ?
               </h2>
               <p className="mt-2 text-[15.5px] leading-[1.6] text-[#35445c]">
-                <Link
-                  href="/team/rayan-qazalbash"
-                  className="font-semibold text-[#020c20] underline decoration-[#0755ff]/40 underline-offset-4 hover:text-[#0755ff]"
-                >
+                <strong className="font-semibold text-[#020c20]">
                   Rayan Qazalbash
-                </Link>{" "}
+                </strong>{" "}
                 is the founder of TECONZ.{" "}
-                <Link
-                  href="/team/asad-aziz"
-                  className="font-semibold text-[#020c20] underline decoration-[#0755ff]/40 underline-offset-4 hover:text-[#0755ff]"
-                >
+                <strong className="font-semibold text-[#020c20]">
                   Asad Aziz
-                </Link>{" "}
+                </strong>{" "}
                 is its co-founder.
               </p>
             </div>
@@ -319,12 +295,9 @@ export function TeconzAbout() {
                 Who is the CEO of TECONZ?
               </h2>
               <p className="mt-2 text-[15.5px] leading-[1.6] text-[#35445c]">
-                <Link
-                  href="/team/danish-ali"
-                  className="font-semibold text-[#020c20] underline decoration-[#0755ff]/40 underline-offset-4 hover:text-[#0755ff]"
-                >
+                <strong className="font-semibold text-[#020c20]">
                   Danish Ali
-                </Link>{" "}
+                </strong>{" "}
                 is the Chief Executive Officer (CEO) of TECONZ.
               </p>
             </div>

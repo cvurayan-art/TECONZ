@@ -1,10 +1,9 @@
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
-import { LEADERS, type LeaderProfile } from "@/data/team/leaders"
+import type { LeaderProfile } from "@/data/team/leaders"
 
 export function LeaderProfileView({ leader }: { leader: LeaderProfile }) {
-  const otherLeaders = LEADERS.filter((item) => item.slug !== leader.slug)
 
   return (
     <div
@@ -102,39 +101,6 @@ export function LeaderProfileView({ leader }: { leader: LeaderProfile }) {
           </div>
         </article>
 
-        <section
-          aria-labelledby="other-leaders-heading"
-          className="mt-10 rounded-[26px] border border-white/90 bg-white/65 p-6 backdrop-blur-xl sm:p-8"
-        >
-          <h2
-            id="other-leaders-heading"
-            className="text-[18px] font-bold tracking-[-0.02em] text-[#020c20] sm:text-[20px]"
-          >
-            TECONZ Leadership Team
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherLeaders.map((other) => (
-              <Link
-                key={other.slug}
-                href={`/team/${other.slug}`}
-                className="group flex items-center justify-between rounded-[18px] border border-white/90 bg-white/85 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0755ff]/35"
-              >
-                <div>
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0755ff]">
-                    {other.visibleRole}
-                  </p>
-                  <p className="mt-1 text-[16.5px] font-bold text-[#020c20] group-hover:text-[#0755ff]">
-                    {other.name}
-                  </p>
-                </div>
-                <ArrowRight
-                  className="h-4 w-4 text-[#7a8ba6] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0755ff]"
-                  strokeWidth={2}
-                />
-              </Link>
-            ))}
-          </div>
-        </section>
       </main>
 
       <TeconzFooter />
