@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import styles from "./StudioSection.module.css";
 
 const process = [
@@ -31,9 +32,19 @@ export default function StudioSection() {
           <p className={styles.eyebrow}>The studio</p>
           <h2 id="studio-title">Three brothers.<br />One studio.</h2>
           <p className={styles.intro}>
-            Teconz brings design, software and marketing to the same table.
-            We started the studio so a business could take an idea from its
-            first sketch to its first campaign with the same team.
+            <Link href="/team/rayan-qazalbash" className={styles.leaderLink}>
+              Rayan Qazalbash
+            </Link>{" "}
+            and{" "}
+            <Link href="/team/asad-aziz" className={styles.leaderLink}>
+              Asad Aziz
+            </Link>{" "}
+            founded TECONZ.{" "}
+            <Link href="/team/danish-ali" className={styles.leaderLink}>
+              Danish Ali
+            </Link>{" "}
+            is the CEO of TECONZ. Our team brings web development, digital
+            marketing and AI automation together in one studio.
           </p>
 
           <h3>How we work with you</h3>

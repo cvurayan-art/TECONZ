@@ -27,6 +27,7 @@ import {
   type ServiceShowcase,
   type ServiceSlug,
 } from "@/data/services/services"
+import { getServicesByPillar } from "@/data/services/serviceDetails"
 import type { ServiceIndex } from "./motion/services-motion"
 import { useServiceMotion } from "./motion/useServiceMotion"
 import "./motion/services-motion.css"
@@ -516,22 +517,35 @@ export function TeconzServices() {
                     </p>
 
                     <ul className="mt-3.5 space-y-2 sm:mt-5 sm:space-y-2.5">
-                      {pillar.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          data-piece=""
-                          className="flex items-start gap-2.5 text-[13.5px] font-medium leading-[1.4] text-[#0e203f] sm:text-[15px]"
-                        >
-                          <span
-                            data-check=""
-                            aria-hidden="true"
-                            className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#e6f0ff] text-[#0755ff]"
+                      {pillar.deliverables.map((item, itemIdx) => {
+                        const pillarServices = getServicesByPillar(pillar.id)
+                        const detailRoute = pillarServices[itemIdx]
+                        return (
+                          <li
+                            key={item}
+                            data-piece=""
+                            className="flex items-start gap-2.5 text-[13.5px] font-medium leading-[1.4] text-[#0e203f] sm:text-[15px]"
                           >
-                            <Check className="h-3 w-3" strokeWidth={2.5} />
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
+                            <span
+                              data-check=""
+                              aria-hidden="true"
+                              className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#e6f0ff] text-[#0755ff]"
+                            >
+                              <Check className="h-3 w-3" strokeWidth={2.5} />
+                            </span>
+                            {detailRoute ? (
+                              <Link
+                                href={`/services/${detailRoute.slug}`}
+                                className="underline decoration-[#0755ff]/30 underline-offset-4 transition-colors hover:text-[#0755ff] hover:decoration-[#0755ff]"
+                              >
+                                {item}
+                              </Link>
+                            ) : (
+                              <span>{item}</span>
+                            )}
+                          </li>
+                        )
+                      })}
                     </ul>
 
                     <div className="mt-4 sm:mt-7">

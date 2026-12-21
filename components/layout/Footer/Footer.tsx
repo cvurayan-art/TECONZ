@@ -1,6 +1,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { TC_C_PATH, TC_T_PATH } from "@/components/shared/Logo/TeconzLogo"
+import { COMPANY_SOCIAL_LINKS } from "@/lib/seo"
 
 export function TeconzFooter({ prefetchHome }: { prefetchHome?: boolean } = {}) {
   const gradId = `teconzFooterLogoGrad-${React.useId().replace(/:/g, "")}`
@@ -45,6 +46,28 @@ export function TeconzFooter({ prefetchHome }: { prefetchHome?: boolean } = {}) 
             TECONZ
           </span>
         </Link>
+
+        {COMPANY_SOCIAL_LINKS.length > 0 ? (
+          <nav aria-label="Follow TECONZ" className="flex items-center gap-3">
+            <span className="text-[12px] font-medium text-[#b8c8e1]">
+              Follow TECONZ
+            </span>
+            <ul className="flex items-center gap-2.5">
+              {COMPANY_SOCIAL_LINKS.map((item) => (
+                <li key={item.platform}>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[12.5px] font-medium text-[#f0f6ff] underline-offset-4 hover:underline"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
 
         <small className="shrink-0 text-[12.5px] text-[#b8c8e1] sm:text-[13px]">
           © 2026 Teconz

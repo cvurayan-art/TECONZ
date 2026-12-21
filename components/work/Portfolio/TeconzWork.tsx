@@ -11,6 +11,7 @@ import "./ProjectViewer.css"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
 import { type BrandSystemProject } from "@/data/portfolio/brand-systems"
 import { WORK_CATEGORIES, WORK_PROJECTS } from "@/data/portfolio"
+import { CASE_STUDIES } from "@/data/portfolio/caseStudies"
 import type {
   AutomationProject,
   CampaignStrategyCard,
@@ -692,6 +693,52 @@ export function TeconzWork() {
             </div>
           </div>
         ) : null}
+
+        <section
+          aria-labelledby="work-project-index-heading"
+          className="mt-12 rounded-[26px] border border-white/90 bg-white/70 p-5 shadow-[0_18px_40px_-24px_rgba(16,56,142,0.18)] backdrop-blur-xl sm:p-7"
+        >
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0049e1]">
+                Project Index
+              </p>
+              <h2
+                id="work-project-index-heading"
+                className="mt-1 text-[20px] font-bold tracking-[-0.025em] text-[#020c20] sm:text-[24px]"
+              >
+                Browse individual project walkthroughs
+              </h2>
+            </div>
+          </div>
+
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CASE_STUDIES.map((study) => (
+              <li key={study.slug}>
+                <Link
+                  href={`/work/${study.slug}`}
+                  className="group flex h-full flex-col justify-between rounded-[18px] border border-white/95 bg-white/85 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0755ff]/35"
+                >
+                  <div>
+                    <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#0755ff]">
+                      {study.categoryLabel}
+                    </p>
+                    <p className="mt-1 text-[16px] font-bold text-[#020c20] group-hover:text-[#0755ff]">
+                      {study.title}
+                    </p>
+                    <p className="mt-1 text-[13px] leading-[1.45] text-[#414c60]">
+                      {study.projectType}
+                    </p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[#0755ff]">
+                    <span>View project</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
 
       {/* Performance Marketing Strategy Detail Modal */}

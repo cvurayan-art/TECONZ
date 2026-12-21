@@ -75,6 +75,23 @@
   font-size: clamp(1rem, 1.1vw, 1.19rem);
   line-height: 1.65;
 }
+.leaderLink {
+  color: #081a32;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(18, 75, 202, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+.leaderLink:hover {
+  color: #124bca;
+  text-decoration-color: #124bca;
+}
+.leaderLink:focus-visible {
+  outline: 2px solid #174eda;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
 .copy h3 {
   margin: 2rem 0 .8rem;
   font-size: 1.05rem;
