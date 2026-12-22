@@ -27,7 +27,6 @@ export function TeconzHeader() {
   const isHome = pathname === "/"
   const isServices = pathname.startsWith("/services")
   const isStickySubpage = isServices || pathname.startsWith("/about")
-  const homePrefetch = isServices ? false : undefined
   const routeIndex = pathname.startsWith("/services")
     ? 1
     : pathname.startsWith("/work")
@@ -44,6 +43,12 @@ export function TeconzHeader() {
     setPrevPath(pathname)
     setSelectedIndex(null)
   }
+
+  React.useEffect(() => {
+    if (selectedIndex === null) return
+    const timer = window.setTimeout(() => setSelectedIndex(null), 2000)
+    return () => window.clearTimeout(timer)
+  }, [selectedIndex, pathname])
 
   const activeIndex = selectedIndex ?? routeIndex
 
@@ -68,7 +73,7 @@ export function TeconzHeader() {
             "inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96), inset 0 -2px 8px rgba(59, 130, 246, 0.12), 0 22px 48px -16px rgba(16, 56, 142, 0.2), 0 4px 14px rgba(16, 56, 142, 0.06)",
         }}
       >
-        <TeconzLogo className="teconz-header-logo shrink-0" prefetch={homePrefetch} />
+        <TeconzLogo className="teconz-header-logo shrink-0" />
 
         <div className="flex min-w-0 items-center justify-end">
           <LiquidNavbar
@@ -77,7 +82,6 @@ export function TeconzHeader() {
             onChange={(index) => setSelectedIndex(index)}
             tone="light"
             sound={false}
-            prefetchHome={homePrefetch}
             className="teconz-liquid-nav"
           />
         </div>
