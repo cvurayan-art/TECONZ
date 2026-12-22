@@ -100,6 +100,31 @@ async function main() {
       assert.ok(locs.includes(expected), `Missing sitemap entry: ${expected}`)
     }
 
+    // 2b. Verify image sitemap entries for Brand Systems galleries on /work
+    const WORK_GALLERY_IMAGES = [
+      "/portfolio/brand-systems/present-panic/02-about-brand.webp",
+      "/portfolio/brand-systems/present-panic/05-campaign-celebration.webp",
+      "/portfolio/brand-systems/present-panic/06-campaign-discovery.webp",
+      "/portfolio/brand-systems/present-panic/07-campaign-lifestyle.webp",
+      "/portfolio/brand-systems/social-media-creatives/01-fitness-hero.webp",
+      "/portfolio/brand-systems/social-media-creatives/03-minimal-product-posts-1.webp",
+      "/portfolio/brand-systems/social-media-creatives/04-minimal-product-posts-2.webp",
+      "/portfolio/brand-systems/social-media-creatives/06-campaign-outdoor-creatives.webp",
+    ]
+    assert.match(sitemapXml, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/)
+    const imageLocs = extractAll(sitemapXml, /<image:loc>([^<]+)<\/image:loc>/g)
+    assert.equal(imageLocs.length, WORK_GALLERY_IMAGES.length, `Expected ${WORK_GALLERY_IMAGES.length} image:loc entries, got ${imageLocs.length}`)
+    for (const imgPath of WORK_GALLERY_IMAGES) {
+      const absImg = `${PROD_ORIGIN}${imgPath}`
+      assert.ok(imageLocs.includes(absImg), `Missing image:loc in sitemap: ${absImg}`)
+      const imgRes = await fetch(`${BASE_URL}${imgPath}`)
+      assert.equal(imgRes.status, 200, `Expected 200 for ${imgPath}`)
+      assert.match(imgRes.headers.get("content-type") || "", /^image\/webp/)
+      const cc = imgRes.headers.get("cache-control") || ""
+      assert.match(cc, /max-age=86400/)
+      assert.ok(!/immutable/i.test(cc), `Unversioned asset must not be immutable: ${imgPath}`)
+    }
+
     // 3. Verify OG image endpoint
     const ogRes = await fetch(`${BASE_URL}/api/og?title=TECONZ`)
     assert.equal(ogRes.status, 200)
