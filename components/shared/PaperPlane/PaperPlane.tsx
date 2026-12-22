@@ -731,7 +731,7 @@ export function PaperPlane({
   const serviceTouchedRef = React.useRef(false);
 
   React.useEffect(() => {
-    if (!initialService || serviceTouchedRef.current) return;
+    if (serviceTouchedRef.current) return;
     setData((prev) =>
       prev.service === initialService ? prev : { ...prev, service: initialService }
     );

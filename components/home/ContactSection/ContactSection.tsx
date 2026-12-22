@@ -194,10 +194,24 @@ export default function ContactSection() {
     };
     window.addEventListener("hashchange", onHash);
 
+    let idleId: number | undefined;
+    let fallbackTimer: number | undefined;
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(activate, { timeout: 800 });
+    } else {
+      fallbackTimer = window.setTimeout(activate, 350);
+    }
+
     const el = stageRef.current;
     if (!el) {
       activate();
-      return () => window.removeEventListener("hashchange", onHash);
+      return () => {
+        window.removeEventListener("hashchange", onHash);
+        if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
+          window.cancelIdleCallback(idleId);
+        }
+        if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      };
     }
 
     const io = new IntersectionObserver(
@@ -207,13 +221,17 @@ export default function ContactSection() {
           io.disconnect();
         }
       },
-      { rootMargin: "1000px 0px" }
+      { rootMargin: "1800px 0px" }
     );
     io.observe(el);
 
     return () => {
       io.disconnect();
       window.removeEventListener("hashchange", onHash);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
     };
   }, []);
 

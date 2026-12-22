@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { TeconzContact } from "@/components/contact/TeconzContact/TeconzContact"
+import { parseServiceSlug, type ServiceSlug } from "@/data/services/services"
 import {
   absoluteUrl,
   buildMetadata,
@@ -14,6 +15,8 @@ const CONTACT_TITLE = "Contact TECONZ | Discuss Your Project"
 const CONTACT_DESCRIPTION =
   "Send a note to TECONZ for websites, Shopify stores, creative growth campaigns, and custom AI solutions."
 
+export const instant = false
+
 export const metadata: Metadata = buildMetadata({
   title: CONTACT_TITLE,
   description: CONTACT_DESCRIPTION,
@@ -21,7 +24,20 @@ export const metadata: Metadata = buildMetadata({
   ogImageAlt: "Contact TECONZ — Discuss Your Project",
 })
 
-export default function ContactPage() {
+function resolveInitialService(
+  raw: string | string[] | undefined
+): ServiceSlug | "" {
+  if (typeof raw !== "string") return ""
+  return parseServiceSlug(raw)
+}
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string | string[] }>
+}) {
+  const params = await searchParams
+  const initialService = resolveInitialService(params?.service)
   const contactUrl = absoluteUrl("/contact")
 
   const jsonLd = {
@@ -47,7 +63,7 @@ export default function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <TeconzContact />
+      <TeconzContact initialService={initialService} />
     </>
   )
 }

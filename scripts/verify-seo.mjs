@@ -264,7 +264,7 @@ async function main() {
       results.push({ route, status: res.status, title, canonical: canonicals[0] })
     }
 
-    // 6. Verify UTM & query parameter canonical stripping
+    // 6. Verify UTM & query parameter canonical stripping + /contact SSR service preselection
     for (const [queryRoute, expectedCanonical] of [
       ["/contact?service=web-commerce&utm_source=linkedin", `${PROD_ORIGIN}/contact`],
       ["/work?utm_source=linkedin", `${PROD_ORIGIN}/work`],
@@ -274,6 +274,38 @@ async function main() {
       const html = await res.text()
       const canonicals = extractAll(html, /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/g)
       assert.equal(canonicals[0], expectedCanonical)
+    }
+
+    const contactCases = [
+      ["/contact?service=web-commerce", "web-commerce", "Web &amp; Commerce", true],
+      ["/contact?service=marketing-creative", "marketing-creative", "Marketing &amp; Creative", true],
+      ["/contact?service=software-ai", "software-ai", "Software &amp; AI", true],
+      ["/contact", "", "Service (optional)", false],
+      ["/contact?service=", "", "Service (optional)", false],
+      ["/contact?service=unknown", "", "Service (optional)", false],
+      ["/contact?service=web-commerce&service=software-ai", "", "Service (optional)", false],
+      ["/contact?utm_source=linkedin&service=marketing-creative", "marketing-creative", "Marketing &amp; Creative", true],
+      ["/contact?service=web-commerce", "web-commerce", "Web &amp; Commerce", true],
+      ["/contact", "", "Service (optional)", false],
+    ]
+    for (const [url, expectedVal, expectedLabel, expectFilled] of contactCases) {
+      const res = await fetch(`${BASE_URL}${url}`)
+      assert.equal(res.status, 200, `Expected 200 for ${url}`)
+      const html = await res.text()
+      const selectMatch = html.match(/<select[^>]*aria-label="Service focus"[^>]*>([\s\S]*?)<\/select>/)
+      assert.ok(selectMatch, `Missing Service focus <select> on ${url}`)
+      const selectTag = selectMatch[0]
+      if (expectFilled) {
+        assert.ok(!/data-empty="true"/.test(selectTag), `Unexpected data-empty="true" on ${url}`)
+      } else {
+        assert.ok(/data-empty="true"/.test(selectTag), `Expected data-empty="true" on ${url}`)
+      }
+      const selectedOpts = [...selectMatch[1].matchAll(/<option[^>]*selected(?:="")?[^>]*value="([^"]*)"[^>]*>([^<]*)<\/option>|<option[^>]*value="([^"]*)"[^>]*selected(?:="")?[^>]*>([^<]*)<\/option>/g)]
+      assert.equal(selectedOpts.length, 1, `Expected exactly 1 selected <option> on ${url}, got ${selectedOpts.length}`)
+      const actualVal = selectedOpts[0][1] ?? selectedOpts[0][3]
+      const actualLabel = selectedOpts[0][2] ?? selectedOpts[0][4]
+      assert.equal(actualVal, expectedVal, `Selected value mismatch on ${url}`)
+      assert.equal(actualLabel, expectedLabel, `Selected label mismatch on ${url}`)
     }
 
     // 7. Verify Homepage & About visible leadership text + counters + noscript cube fallback

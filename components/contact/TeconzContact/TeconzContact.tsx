@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useSearchParams } from "next/navigation";
 import { Clock, Mail, Sparkles } from "lucide-react";
 import { PaperPlane, type PaperPlaneData } from "@/components/shared/PaperPlane/PaperPlane";
 import { TeconzFooter } from "@/components/layout/Footer/Footer";
 import {
-  parseServiceSlug,
   SERVICE_LABELS,
   type ServiceSlug,
 } from "@/data/services/services";
@@ -97,24 +95,11 @@ async function sendContactInquiry(data: PaperPlaneData): Promise<void> {
   });
 }
 
-function ContactServiceQuerySync({
-  onResolved,
+export function TeconzContact({
+  initialService = "",
 }: {
-  onResolved: (service: ServiceSlug | "") => void;
+  initialService?: ServiceSlug | "";
 }) {
-  const searchParams = useSearchParams();
-  const slug = parseServiceSlug(searchParams.get("service"));
-
-  React.useEffect(() => {
-    onResolved(slug);
-  }, [slug, onResolved]);
-
-  return null;
-}
-
-export function TeconzContact() {
-  const [initialService, setInitialService] = React.useState<ServiceSlug | "">("");
-
   return (
     <div
       className="relative flex flex-1 w-full flex-col overflow-x-hidden bg-[#dce9fa] text-[#020c20] antialiased dark:bg-[#020c20]"
@@ -122,9 +107,6 @@ export function TeconzContact() {
         fontFamily: '"Teconz Inter", var(--font-sans), Inter, Arial, sans-serif',
       }}
     >
-      <React.Suspense fallback={null}>
-        <ContactServiceQuerySync onResolved={setInitialService} />
-      </React.Suspense>
       {/* Ambient sky-blue radial glow extending seamlessly behind the floating header */}
       <div
         aria-hidden="true"

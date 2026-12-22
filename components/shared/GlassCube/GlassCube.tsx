@@ -1290,7 +1290,7 @@ export function GlassCube({
 
     const tick = (now: number) => {
       frame = 0
-      if (document.hidden || !onScreen) return
+      if (document.hidden) return
       if (!renderer.checkAndFinalize()) {
         if (renderer.hasFailed()) {
           canvas.remove()
@@ -1305,8 +1305,11 @@ export function GlassCube({
       }
       if (!reportedReady) {
         reportedReady = true
+        renderer.resize()
+        render()
         onStatusChangeRef.current?.("ready")
       }
+      if (!onScreen) return
       if (framed && previous !== null && now - previous < 10) {
         frame = requestAnimationFrame(tick)
         return
@@ -1351,7 +1354,9 @@ export function GlassCube({
       else previous = null
     }
     const request = () => {
-      if (!frame && !document.hidden && onScreen) frame = requestAnimationFrame(tick)
+      if (!frame && !document.hidden && (onScreen || !reportedReady)) {
+        frame = requestAnimationFrame(tick)
+      }
     }
     kickRef.current = request
     const touched = () => {

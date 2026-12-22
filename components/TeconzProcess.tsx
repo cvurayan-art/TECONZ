@@ -23,12 +23,21 @@ export default function TeconzProcess() {
   }, [])
 
   React.useEffect(() => {
+    const startEager = () => {
+      setEager(true)
+    }
     if (HASH_TARGETS.has(window.location.hash.toLowerCase())) {
       nearViewportRef.current = true
       queueMicrotask(() => {
         setEager(true)
         signalPrepare()
       })
+    } else if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(startEager, { timeout: 600 })
+      // keep cleanup below
+      void idleId
+    } else {
+      window.setTimeout(startEager, 250)
     }
     const el = wrapperRef.current
     if (!el) return
@@ -40,7 +49,7 @@ export default function TeconzProcess() {
         signalPrepare()
         io.disconnect()
       },
-      { rootMargin: "900px 0px" }
+      { rootMargin: "1800px 0px" }
     )
     io.observe(el)
     const onHash = () => {
