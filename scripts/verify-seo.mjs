@@ -276,11 +276,28 @@ async function main() {
       assert.equal(canonicals[0], expectedCanonical)
     }
 
-    // 7. Verify Homepage & About visible leadership text
+    // 7. Verify Homepage & About visible leadership text + counters + noscript cube fallback
     const homeHtml = await (await fetch(`${BASE_URL}/`)).text()
     assert.ok(homeHtml.includes("Rayan Qazalbash"))
     assert.ok(homeHtml.includes("Asad Aziz"))
     assert.ok(homeHtml.includes("Danish Ali"))
+    assert.ok(homeHtml.includes("3×"), "Homepage raw HTML must contain 3×")
+    assert.ok(homeHtml.includes("120+"), "Homepage raw HTML must contain 120+")
+    assert.ok(!homeHtml.includes(">0×<"), "Homepage raw HTML must not contain 0×")
+    assert.ok(!homeHtml.includes(">0+<"), "Homepage raw HTML must not contain 0+")
+    assert.ok(homeHtml.includes("tc-cube-fallback"), "Homepage raw HTML must include noscript cube fallback")
+
+    // 7b. Verify Work responsive thumbnail srcset & 200 status
+    const workHtml = await (await fetch(`${BASE_URL}/work`)).text()
+    const thumbUrls = Array.from(
+      new Set(extractAll(workHtml, /(\/portfolio\/_thumbs\/[^\s,"']+\.webp)/g))
+    )
+    assert.ok(thumbUrls.length >= 18, `Expected >= 18 responsive thumb URLs in /work HTML, got ${thumbUrls.length}`)
+    for (const thumbUrl of thumbUrls) {
+      const tr = await fetch(`${BASE_URL}${thumbUrl}`)
+      assert.equal(tr.status, 200, `Expected 200 for ${thumbUrl}`)
+      assert.match(tr.headers.get("content-type") || "", /^image\/webp/)
+    }
 
     const aboutHtml = await (await fetch(`${BASE_URL}/about`)).text()
     assert.ok(aboutHtml.includes('id="leadership"'))

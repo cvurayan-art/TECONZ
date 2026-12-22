@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { TouchEvent } from 'react';
+import { SERVICES_CAROUSEL_SRCSETS } from '@/data/portfolio/thumbVariants';
 
 export type GoalIndex = 0 | 1 | 2;
 export type ThreeStrings = readonly [string, string, string];
@@ -117,7 +118,7 @@ export function SelectedWork({images,workHref='/work'}:{images:ThreeStrings;work
           <div className="tcm-holder"><button type="button" className={'tcm-frame '+(i===1?'tcm-poster':'')} aria-label={'Enlarge '+project.title}
             onPointerDown={()=>{swiped.current=false}} onClick={e=>{if(e.detail && swiped.current){swiped.current=false;return} dialogue.current?.showModal()}}>
             {i!==1&&<span aria-hidden="true" className="tcm-bar"><i/><i/><i/><span>{project.label}</span></span>}
-            <img src={images[i]} width={project.width} height={project.height} loading="eager" decoding="sync" draggable={false} alt={project.alt}/>
+            <img src={images[i]} srcSet={SERVICES_CAROUSEL_SRCSETS[images[i]]} sizes={SERVICES_CAROUSEL_SRCSETS[images[i]] ? '(max-width: 760px) calc(100vw - 48px), 560px' : undefined} width={project.width} height={project.height} loading="eager" decoding="sync" draggable={false} alt={project.alt}/>
           </button></div>
         </article>)}
       </div>

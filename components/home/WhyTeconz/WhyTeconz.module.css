@@ -195,12 +195,24 @@
 /* ---------- Counters + animated bars ---------- */
 .num {
   position: relative;
+  display: inline-block;
   font-size: 54px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--blue);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.numAnchor {
+  visibility: hidden;
+}
+
+.numLive {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
 }
 
 .card:hover .num {

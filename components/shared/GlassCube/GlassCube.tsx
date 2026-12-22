@@ -60,6 +60,10 @@ export interface GlassCubeProps extends Omit<React.HTMLAttributes<HTMLDivElement
   theme?: "light" | "dark" | "auto"
   /** Make the background transparent so the cube and pedestal sit directly on the page section. Default false. */
   transparent?: boolean
+  /** Notifies when the WebGL renderer succeeds or fails (including context loss). */
+  onStatusChange?: (status: "ready" | "failed") => void
+  /** Hide the built-in error paragraph when a parent renders its own fallback. */
+  hideErrorMessage?: boolean
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -1112,6 +1116,8 @@ export function GlassCube({
   pedestal = true,
   theme = "light",
   transparent = false,
+  onStatusChange,
+  hideErrorMessage = false,
   className,
   style,
   "aria-label": ariaLabel = "Glass cube lit from inside, above a round pedestal",
@@ -1139,12 +1145,14 @@ export function GlassCube({
   const lookRef = React.useRef(look)
   const transparentRef = React.useRef(transparent)
   const pedestalRef = React.useRef(pedestal)
+  const onStatusChangeRef = React.useRef(onStatusChange)
   const options = React.useRef({ autoplay, interactive, wheelZoom, zoom, initialDistance, staticStage, pedestal })
 
   React.useEffect(() => {
     lookRef.current = look
     transparentRef.current = transparent
     pedestalRef.current = pedestal
+    onStatusChangeRef.current = onStatusChange
     options.current = { autoplay, interactive, wheelZoom, zoom, initialDistance, staticStage, pedestal }
   })
 
@@ -1161,10 +1169,14 @@ export function GlassCube({
     const renderer = createRenderer(canvas, transparentRef.current, pedestalRef.current)
     if (!renderer) {
       canvas.remove()
-      queueMicrotask(() => setFailed(true))
+      queueMicrotask(() => {
+        setFailed(true)
+        onStatusChangeRef.current?.("failed")
+      })
       return
     }
     rendererRef.current = renderer
+    let reportedReady = false
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     const still = () => reduced.matches || !options.current.autoplay
@@ -1282,11 +1294,18 @@ export function GlassCube({
       if (!renderer.checkAndFinalize()) {
         if (renderer.hasFailed()) {
           canvas.remove()
-          queueMicrotask(() => setFailed(true))
+          queueMicrotask(() => {
+            setFailed(true)
+            onStatusChangeRef.current?.("failed")
+          })
           return
         }
         frame = requestAnimationFrame(tick)
         return
+      }
+      if (!reportedReady) {
+        reportedReady = true
+        onStatusChangeRef.current?.("ready")
       }
       if (framed && previous !== null && now - previous < 10) {
         frame = requestAnimationFrame(tick)
@@ -1474,6 +1493,26 @@ export function GlassCube({
       request()
     }
     const onBlur = () => finish()
+    const onContextLost = (event: Event) => {
+      event.preventDefault()
+      cancelAnimationFrame(frame)
+      frame = 0
+      reportedReady = false
+      setFailed(true)
+      onStatusChangeRef.current?.("failed")
+    }
+    const onContextRestored = () => {
+      if (renderer.checkAndFinalize()) {
+        renderer.resize()
+        render()
+        reportedReady = true
+        setFailed(false)
+        onStatusChangeRef.current?.("ready")
+        request()
+      }
+    }
+    canvas.addEventListener("webglcontextlost", onContextLost)
+    canvas.addEventListener("webglcontextrestored", onContextRestored)
     orbit?.addEventListener("pointerdown", onDown)
     orbit?.addEventListener("pointermove", onMove)
     orbit?.addEventListener("pointerup", finish)
@@ -1488,11 +1527,15 @@ export function GlassCube({
     if (renderer.checkAndFinalize()) {
       renderer.resize()
       render()
+      reportedReady = true
+      onStatusChangeRef.current?.("ready")
     }
     request()
 
     return () => {
       cancelAnimationFrame(frame)
+      canvas.removeEventListener("webglcontextlost", onContextLost)
+      canvas.removeEventListener("webglcontextrestored", onContextRestored)
       themeWatch.disconnect()
       sizeWatch.disconnect()
       sight.disconnect()
@@ -1552,7 +1595,7 @@ export function GlassCube({
       <p id={hintId} className="sr-only">
         Drag to turn the camera, or use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Home brings the camera back.
       </p>
-      {failed ? (
+      {failed && !hideErrorMessage ? (
         <p className="absolute inset-x-6 bottom-8 z-10 text-center text-sm text-blue-100">This browser cannot draw the 3D cube (WebGL 2 is off).</p>
       ) : null}
     </div>

@@ -3,31 +3,38 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./WhyTeconz.module.css";
 
-/** Counts up from 0 to `to` once the element scrolls into view. */
+/** Counts up from 0 to `to` once the element scrolls into view, while keeping final text in initial HTML. */
 function CountUp({ to, suffix = "" }) {
   const ref = useRef(null);
-  const [value, setValue] = useState(0);
+  const [animatingValue, setAnimatingValue] = useState(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const t = setTimeout(() => setValue(to), 0);
-      return () => clearTimeout(t);
-    }
+    // If the page loaded/restored past this counter, do not rewind a completed count.
+    const initialRect = el.getBoundingClientRect();
+    if (initialRect.bottom < 0) return;
 
     let timer;
+    let active = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         const step = Math.max(1, Math.ceil(to / 30));
         let current = 0;
+        setAnimatingValue(0);
         timer = setInterval(() => {
+          if (!active) return;
           current = Math.min(to, current + step);
-          setValue(current);
-          if (current >= to) clearInterval(timer);
+          if (current >= to) {
+            clearInterval(timer);
+            setAnimatingValue(null);
+          } else {
+            setAnimatingValue(current);
+          }
         }, 35);
       },
       { threshold: 0.15 }
@@ -35,15 +42,28 @@ function CountUp({ to, suffix = "" }) {
 
     observer.observe(el);
     return () => {
+      active = false;
       observer.disconnect();
       clearInterval(timer);
+      setAnimatingValue(null);
     };
   }, [to]);
 
+  const finalLabel = `${to}${suffix}`;
+
   return (
     <span ref={ref} className={styles.num}>
-      {value}
-      {suffix}
+      {animatingValue !== null ? (
+        <>
+          <span className={styles.numAnchor}>{finalLabel}</span>
+          <span aria-hidden="true" className={styles.numLive}>
+            {animatingValue}
+            {suffix}
+          </span>
+        </>
+      ) : (
+        finalLabel
+      )}
     </span>
   );
 }

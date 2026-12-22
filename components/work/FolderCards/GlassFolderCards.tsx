@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { WORK_THUMB_SRCSETS } from "@/data/portfolio/thumbVariants"
 
 /**
  * Glass Folder Cards — a folder you can actually use, drawn as an object.
@@ -783,7 +784,18 @@ export default function GlassFolder({
                 <>
                   {picture ? (
                     file.image ? (
-                      <img className="gf-sheet-art" src={file.image} alt="" width={SHEET_W} height={SHEET_H} loading="lazy" decoding="async" draggable={false} />
+                      <img
+                        className="gf-sheet-art"
+                        src={file.image}
+                        srcSet={WORK_THUMB_SRCSETS[file.image]}
+                        sizes={WORK_THUMB_SRCSETS[file.image] ? "272px" : undefined}
+                        alt=""
+                        width={SHEET_W}
+                        height={SHEET_H}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
                     ) : (
                       <ArtCanvas
                         className="gf-sheet-art"
