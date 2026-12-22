@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, Compass, Cpu, Layers, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowRight, Building2, Compass, Cpu, Layers, MapPin, ShieldCheck, Sparkles } from "lucide-react"
 import BlueprintLogo from "@/components/shared/Logo/BlueprintLogo"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
 
@@ -260,6 +260,55 @@ export function TeconzAbout() {
                     </p>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Parent Company & Registered Office */}
+          <div
+            data-about-reveal="company"
+            className="teconz-about-card mt-5 rounded-[24px] border border-white/95 p-5 shadow-[0_20px_46px_-24px_rgba(16,56,142,0.2),inset_0_1.5px_1.5px_rgba(255,255,255,0.96)] sm:rounded-[28px] sm:p-7"
+            style={{
+              background:
+                "linear-gradient(150deg, rgba(255, 255, 255, 0.72) 0%, rgba(220, 236, 255, 0.56) 100%)",
+            }}
+          >
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0049e1]">
+                  Name
+                </p>
+                <p className="mt-1.5 text-[17px] font-bold tracking-[-0.02em] text-[#020c20]">
+                  TECONZ
+                </p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0755ff]/10 text-[#0755ff]">
+                  <Building2 className="h-4 w-4" strokeWidth={1.9} />
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0049e1]">
+                    Parent Company
+                  </p>
+                  <p className="mt-1 text-[16px] font-bold tracking-[-0.02em] text-[#020c20]">
+                    Muhammad Ahsan Ayaz LTD
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0755ff]/10 text-[#0755ff]">
+                  <MapPin className="h-4 w-4" strokeWidth={1.9} />
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0049e1]">
+                    Address
+                  </p>
+                  <p className="mt-1 text-[14.5px] leading-[1.55] text-[#35445c]">
+                    Unit 32a 367 Birmingham Road, Bromsgrove, Bromsgrove, B61 0DD, United Kingdom
+                  </p>
+                </div>
               </div>
             </div>
           </div>
