@@ -2,13 +2,16 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight } from "lucide-react"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
-import type { CaseStudy } from "@/data/portfolio/caseStudies"
+import { CASE_STUDIES, type CaseStudy } from "@/data/portfolio/caseStudies"
 import { getServiceDetailBySlug } from "@/data/services/serviceDetails"
 
 export function CaseStudyView({ study }: { study: CaseStudy }) {
   const relatedServices = study.relatedServiceSlugs
     .map((slug) => getServiceDetailBySlug(slug))
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
+  const relatedCases = CASE_STUDIES.filter(
+    (item) => item.slug !== study.slug && item.contactService === study.contactService
+  ).slice(0, 3)
 
   return (
     <div
@@ -242,6 +245,32 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
                     </p>
                     <p className="mt-1 text-[15.5px] font-bold text-[#020c20] group-hover:text-[#0755ff]">
                       {svc.serviceType}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#7a8ba6] group-hover:text-[#0755ff]" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {relatedCases.length > 0 ? (
+          <section className="mt-6 rounded-[24px] border border-white/90 bg-white/65 p-6 backdrop-blur-xl">
+            <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#020c20]">
+              More Case Studies
+            </h2>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {relatedCases.map((other) => (
+                <Link
+                  key={other.slug}
+                  href={`/work/${other.slug}`}
+                  className="group flex items-center justify-between rounded-[18px] border border-white/90 bg-white/85 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0755ff]/35"
+                >
+                  <div>
+                    <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#0755ff]">
+                      {other.categoryLabel}
+                    </p>
+                    <p className="mt-1 text-[15.5px] font-bold text-[#020c20] group-hover:text-[#0755ff]">
+                      {other.title}
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 shrink-0 text-[#7a8ba6] group-hover:text-[#0755ff]" />

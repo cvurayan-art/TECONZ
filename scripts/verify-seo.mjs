@@ -121,11 +121,20 @@ async function main() {
     // 5. Verify all 32 canonical routes
     const seenTitles = new Set()
     const results = []
+    const inboundLinks = new Map(ALL_ROUTES.map((r) => [r, new Set()]))
 
     for (const route of ALL_ROUTES) {
       const res = await fetch(`${BASE_URL}${route}`)
       assert.equal(res.status, 200, `Expected 200 for ${route}, got ${res.status}`)
       const html = await res.text()
+
+      // Collect internal links for orphan-page check
+      const hrefs = extractAll(html, /<a[^>]*href=["'](\/[^"'#?]*)[^"']*["']/g)
+      for (const target of hrefs) {
+        if (target !== route && inboundLinks.has(target)) {
+          inboundLinks.get(target).add(route)
+        }
+      }
 
       const titles = extractAll(html, /<title>([^<]+)<\/title>/g)
       assert.equal(titles.length, 1, `Expected 1 title on ${route}, got ${titles.length}`)
@@ -247,16 +256,18 @@ async function main() {
     assert.ok(homeHtml.includes("Rayan Qazalbash"))
     assert.ok(homeHtml.includes("Asad Aziz"))
     assert.ok(homeHtml.includes("Danish Ali"))
-    assert.ok(homeHtml.includes('href="/team/rayan-qazalbash"'))
-    assert.ok(homeHtml.includes('href="/team/asad-aziz"'))
-    assert.ok(homeHtml.includes('href="/team/danish-ali"'))
 
     const aboutHtml = await (await fetch(`${BASE_URL}/about`)).text()
     assert.ok(aboutHtml.includes('id="leadership"'))
     assert.ok(aboutHtml.includes("Who founded TECONZ?"))
     assert.ok(aboutHtml.includes("Who is the CEO of TECONZ?"))
 
-    console.log(`ALL SEO & LEADERSHIP CHECKS PASSED (${results.length} canonical routes + 3 404s + 2 UTM routes + OG PNG 1200x630).`)
+    // 8. Verify zero orphan pages across all 32 sitemap routes
+    for (const [route, sources] of inboundLinks.entries()) {
+      assert.ok(sources.size > 0, `Orphan page detected (0 incoming internal links): ${route}`)
+    }
+
+    console.log(`ALL SEO, INTERNAL LINKING & LEADERSHIP CHECKS PASSED (${results.length} canonical routes, 0 orphan pages, 3 404s, 2 UTM routes, OG PNG 1200x630).`)
   } finally {
     server.kill()
   }

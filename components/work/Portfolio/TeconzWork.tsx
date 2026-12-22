@@ -11,6 +11,7 @@ import "./ProjectViewer.css"
 import { TeconzFooter } from "@/components/layout/Footer/Footer"
 import { type BrandSystemProject } from "@/data/portfolio/brand-systems"
 import { WORK_CATEGORIES, WORK_PROJECTS } from "@/data/portfolio"
+import { CASE_STUDIES } from "@/data/portfolio/caseStudies"
 import type {
   AutomationProject,
   CampaignStrategyCard,
@@ -692,6 +693,28 @@ export function TeconzWork() {
             </div>
           </div>
         ) : null}
+
+        <nav
+          aria-label="Project case studies"
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[12.5px] text-[#414c60]"
+        >
+          <span className="font-semibold text-[#020c20]">Case studies:</span>
+          {CASE_STUDIES.map((study, idx) => (
+            <React.Fragment key={study.slug}>
+              {idx > 0 ? (
+                <span aria-hidden="true" className="text-[#94a4b8]">
+                  ·
+                </span>
+              ) : null}
+              <Link
+                href={`/work/${study.slug}`}
+                className="underline decoration-[#0755ff]/25 underline-offset-4 transition-colors hover:text-[#0755ff] hover:decoration-[#0755ff]"
+              >
+                {study.title}
+              </Link>
+            </React.Fragment>
+          ))}
+        </nav>
       </main>
 
       {/* Performance Marketing Strategy Detail Modal */}
