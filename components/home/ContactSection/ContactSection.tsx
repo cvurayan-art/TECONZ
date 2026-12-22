@@ -5,8 +5,24 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import CubeFloatingMessages from "@/components/CubeFloatingMessages";
 import { TeconzFooter } from "@/components/layout/Footer/Footer";
-import { SERVICE_PILLARS } from "@/data/services/services";
+import { SERVICE_PILLARS, type ServiceSlug } from "@/data/services/services";
+import projectPlans from "@/data/services/projectPlans.json";
 import "./ContactSection.css";
+
+type ProjectPlan = {
+  id: string;
+  label: string;
+  service: string;
+  title: string;
+  intro: string;
+  steps: ReadonlyArray<{ title: string; body: string }>;
+};
+
+const PLANS_BY_PILLAR: Record<ServiceSlug, ProjectPlan | undefined> = {
+  "web-commerce": (projectPlans as ProjectPlan[]).find((p) => p.id === "website"),
+  "marketing-creative": (projectPlans as ProjectPlan[]).find((p) => p.id === "growth"),
+  "software-ai": (projectPlans as ProjectPlan[]).find((p) => p.id === "automation"),
+};
 
 const GlassCube = dynamic(
   () =>
@@ -49,20 +65,98 @@ class CubeErrorBoundary extends React.Component<
   }
 }
 
-function PlannerFallback() {
+function PlannerFallback({ interactive = true }: { interactive?: boolean }) {
+  const [selectedSlug, setSelectedSlug] = useState<ServiceSlug | null>(null);
+  const goalButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const selectedPillar = selectedSlug
+    ? SERVICE_PILLARS.find((p) => p.id === selectedSlug)
+    : undefined;
+  const selectedPlan = selectedSlug ? PLANS_BY_PILLAR[selectedSlug] : undefined;
+
+  const handleBack = () => {
+    const prev = selectedSlug;
+    setSelectedSlug(null);
+    if (prev) {
+      requestAnimationFrame(() => {
+        goalButtonRefs.current[prev]?.focus();
+      });
+    }
+  };
+
+  if (interactive && selectedPillar && selectedPlan) {
+    return (
+      <div
+        className="tc-cube-fallback"
+        role="region"
+        aria-label={`${selectedPillar.desktopLabel} three-step plan`}
+      >
+        <div className="tc-cube-fallback-plan-head">
+          <button
+            type="button"
+            className="tc-cube-fallback-back"
+            onClick={handleBack}
+          >
+            ← Back
+          </button>
+          <span className="tc-cube-fallback-eyebrow">
+            {selectedPillar.desktopLabel}
+          </span>
+        </div>
+
+        <h3 className="tc-cube-fallback-plan-title">{selectedPlan.title}</h3>
+        <p className="tc-cube-fallback-plan-intro">{selectedPlan.intro}</p>
+
+        <div className="tc-cube-fallback-steps">
+          {selectedPlan.steps.map((step, idx) => (
+            <details key={step.title} className="tc-cube-fallback-step">
+              <summary>
+                <span className="tc-cube-fallback-step-num">0{idx + 1}</span>
+                <span>{step.title}</span>
+              </summary>
+              <p>{step.body}</p>
+            </details>
+          ))}
+        </div>
+
+        <div className="tc-cube-fallback-actions">
+          <Link
+            href={`/contact?service=${selectedPillar.id}`}
+            className="tc-cube-fallback-cta"
+          >
+            Start a project
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="tc-cube-fallback" role="region" aria-label="Project goals">
       <p className="tc-cube-fallback-eyebrow">Choose a starting point</p>
       <ul className="tc-cube-fallback-list">
         {SERVICE_PILLARS.map((pillar) => (
           <li key={pillar.id}>
-            <Link
-              href={`/contact?service=${pillar.id}`}
-              className="tc-cube-fallback-link"
-            >
-              <span className="tc-cube-fallback-title">{pillar.desktopLabel}</span>
-              <span className="tc-cube-fallback-desc">{pillar.headline}</span>
-            </Link>
+            {interactive ? (
+              <button
+                ref={(el) => {
+                  goalButtonRefs.current[pillar.id] = el;
+                }}
+                type="button"
+                className="tc-cube-fallback-link"
+                onClick={() => setSelectedSlug(pillar.id)}
+              >
+                <span className="tc-cube-fallback-title">{pillar.desktopLabel}</span>
+                <span className="tc-cube-fallback-desc">{pillar.headline}</span>
+              </button>
+            ) : (
+              <Link
+                href={`/contact?service=${pillar.id}`}
+                className="tc-cube-fallback-link"
+              >
+                <span className="tc-cube-fallback-title">{pillar.desktopLabel}</span>
+                <span className="tc-cube-fallback-desc">{pillar.headline}</span>
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -156,10 +250,10 @@ export default function ContactSection() {
                 <CubeFloatingMessages />
               </CubeErrorBoundary>
             ) : cubeFailed ? (
-              <PlannerFallback />
+              <PlannerFallback interactive />
             ) : null}
             <noscript>
-              <PlannerFallback />
+              <PlannerFallback interactive={false} />
             </noscript>
           </div>
         </div>

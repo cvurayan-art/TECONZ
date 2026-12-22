@@ -205,7 +205,7 @@
 }
 
 .numAnchor {
-  visibility: hidden;
+  opacity: 0;
 }
 
 .numLive {

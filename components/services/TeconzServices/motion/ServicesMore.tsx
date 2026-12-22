@@ -69,11 +69,40 @@ function useReveal(){
 // Each screenshot is an original project asset. The frame never crops its content.
 export function SelectedWork({images,workHref='/work'}:{images:ThreeStrings;workHref?:string}){
   const [index,setIndex]=useState(0);
+  const [lightboxOpen,setLightboxOpen]=useState(false);
+  const [lightboxSrc,setLightboxSrc]=useState<string|null>(null);
   const section=useReveal();
   const dialogue=useRef<HTMLDialogElement>(null);
   const direction=useRef(1);
   const start=useRef<[number,number]|null>(null);
   const swiped=useRef(false);
+  function openLightbox(){
+    const visibleImg=section.current?.querySelector<HTMLImageElement>('[data-story-slide]:not([hidden]) .tcm-frame img');
+    const previewSrc=visibleImg?.currentSrc||images[index];
+    setLightboxSrc(previewSrc);
+    setLightboxOpen(true);
+    dialogue.current?.showModal();
+  }
+  useEffect(()=>{
+    if(!lightboxOpen) return;
+    const targetSrc=images[index];
+    let cancelled=false;
+    const loader=new window.Image();
+    loader.src=targetSrc;
+    const commit=()=>{
+      if(!cancelled) setLightboxSrc(targetSrc);
+    };
+    if(typeof loader.decode==='function'){
+      loader.decode().then(commit,()=>{
+        if(loader.complete && loader.naturalWidth>0) commit();
+      });
+    }else if(loader.complete && loader.naturalWidth>0){
+      commit();
+    }else{
+      loader.onload=commit;
+    }
+    return ()=>{cancelled=true};
+  },[lightboxOpen,index,images]);
   function go(n:number,dir?:number){
     direction.current=dir??(n>index?1:-1);
     setIndex((n+projects.length)%projects.length);
@@ -113,10 +142,10 @@ export function SelectedWork({images,workHref='/work'}:{images:ThreeStrings;work
             <span className="tcm-label">{project.type}</span>
             <h3>{project.title}</h3>
             <p>{project.description}</p>
-            <button type="button" className="tcm-image-link" onClick={()=>dialogue.current?.showModal()}>View full image <Icon name="zoom"/></button>
+            <button type="button" className="tcm-image-link" onClick={openLightbox}>View full image <Icon name="zoom"/></button>
           </div>
           <div className="tcm-holder"><button type="button" className={'tcm-frame '+(i===1?'tcm-poster':'')} aria-label={'Enlarge '+project.title}
-            onPointerDown={()=>{swiped.current=false}} onClick={e=>{if(e.detail && swiped.current){swiped.current=false;return} dialogue.current?.showModal()}}>
+            onPointerDown={()=>{swiped.current=false}} onClick={e=>{if(e.detail && swiped.current){swiped.current=false;return} openLightbox()}}>
             {i!==1&&<span aria-hidden="true" className="tcm-bar"><i/><i/><i/><span>{project.label}</span></span>}
             <img src={images[i]} srcSet={SERVICES_CAROUSEL_SRCSETS[images[i]]} sizes={SERVICES_CAROUSEL_SRCSETS[images[i]] ? '(max-width: 760px) calc(100vw - 48px), 560px' : undefined} width={project.width} height={project.height} loading="eager" decoding="sync" draggable={false} alt={project.alt}/>
           </button></div>
@@ -128,9 +157,9 @@ export function SelectedWork({images,workHref='/work'}:{images:ThreeStrings;work
         <div className="tcm-picks">{projects.map((p,i)=><button type="button" data-story-pick="" aria-pressed={i===index} key={p.title} aria-label={'Show '+p.title} onClick={()=>go(i)}/>)}</div>
       </div>
     </div>
-    <dialog ref={dialogue} className="tcm-lightbox" aria-label={current.title} onClick={e=>{if(e.currentTarget===e.target) dialogue.current?.close()}}>
+    <dialog ref={dialogue} className="tcm-lightbox" aria-label={current.title} onClose={()=>{setLightboxOpen(false);setLightboxSrc(null)}} onClick={e=>{if(e.currentTarget===e.target) dialogue.current?.close()}}>
       <div><strong>{current.title}</strong><button type="button" aria-label="Close project image" onClick={()=>dialogue.current?.close()}><Icon name="close"/></button></div>
-      <img src={images[index]} alt={current.alt} loading="eager" decoding="sync"/>
+      {lightboxOpen && lightboxSrc ? <img src={lightboxSrc} alt={current.alt} decoding="async"/> : null}
     </dialog>
   </section>;
 }

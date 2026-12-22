@@ -287,7 +287,11 @@ async function main() {
     assert.ok(!homeHtml.includes(">0+<"), "Homepage raw HTML must not contain 0+")
     assert.ok(homeHtml.includes("tc-cube-fallback"), "Homepage raw HTML must include noscript cube fallback")
 
-    // 7b. Verify Work responsive thumbnail srcset & 200 status
+    // 7c. Verify closed Services lightbox does not render an eager <img> in initial HTML
+    const servicesHtml = await (await fetch(`${BASE_URL}/services`)).text()
+    const lightboxMatch = servicesHtml.match(/<dialog[^>]*class="tcm-lightbox"[^>]*>([\s\S]*?)<\/dialog>/)
+    assert.ok(lightboxMatch, "Missing dialog.tcm-lightbox on /services")
+    assert.ok(!/<img\b/i.test(lightboxMatch[1]), "Closed dialog.tcm-lightbox must not render <img> on initial load")
     const workHtml = await (await fetch(`${BASE_URL}/work`)).text()
     const thumbUrls = Array.from(
       new Set(extractAll(workHtml, /(\/portfolio\/_thumbs\/[^\s,"']+\.webp)/g))

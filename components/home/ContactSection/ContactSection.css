@@ -148,6 +148,10 @@
 }
 
 .tc-cube-fallback-link {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -166,9 +170,96 @@
 }
 
 .tc-cube-fallback-link:focus-visible,
-.tc-cube-fallback-cta:focus-visible {
+.tc-cube-fallback-cta:focus-visible,
+.tc-cube-fallback-back:focus-visible,
+.tc-cube-fallback-step summary:focus-visible {
   outline: 2px solid #9fe4ff;
   outline-offset: 2px;
+}
+
+.tc-cube-fallback-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tc-cube-fallback-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(172, 203, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e7f2ff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-cube-fallback-back:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tc-cube-fallback-plan-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 680;
+  color: #ffffff;
+}
+
+.tc-cube-fallback-plan-intro {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #d5e2fc;
+}
+
+.tc-cube-fallback-steps {
+  border-top: 1px solid rgba(172, 203, 255, 0.2);
+}
+
+.tc-cube-fallback-step {
+  border-bottom: 1px solid rgba(172, 203, 255, 0.16);
+}
+
+.tc-cube-fallback-step summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  list-style: none;
+  cursor: pointer;
+}
+
+.tc-cube-fallback-step summary::-webkit-details-marker {
+  display: none;
+}
+
+.tc-cube-fallback-step-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #accbff;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-cube-fallback-step p {
+  margin: 0 0 10px 26px;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #cfe0ff;
+  user-select: text;
+}
+
+.tc-cube-stage:has(.tc-cube-fallback-steps) {
+  height: auto;
+  min-height: clamp(300px, 28vw, 390px);
 }
 
 .tc-cube-fallback-title {
