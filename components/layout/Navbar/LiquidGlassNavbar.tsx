@@ -465,6 +465,7 @@ export function LiquidNavbar({
     }
     T.x = nx
     const cv = canvasRef.current
+    let resized = false
     if (cv) {
       const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 2)
       const W = s.w + PAD * 2, Hh = s.h + PAD * 2
@@ -473,9 +474,10 @@ export function LiquidNavbar({
         cv.height = Math.round(Hh * dpr)
         cv.style.width = `${W}px`
         cv.style.height = `${Hh}px`
+        resized = true
       }
     }
-    if (!s.glc) draw()
+    if (!s.glc || resized) draw()
     loop()
   }, [current, draw, loop])
 

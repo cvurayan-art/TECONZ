@@ -8,12 +8,12 @@ const PAD_Y = 80;
 const liftData: ReadonlyArray<
   readonly [message: string, keyword: string, align: number, side: 1 | -1, radius: number]
 > = [
-  ["Can you build my website?", "website", 0.4, 1, 0.386],
-  ["I need a Shopify store.", "Shopify", 0.02, -1, 0.552],
-  ["Can AI reply to customers?", "AI", 0.83, 1, 0.397],
-  ["Can we automate orders?", "automate", 0.98, -1, 0.527],
-  ["Help me rank on Google.", "Google", 0.31, -1, 0.413],
-  ["Can you run my ads?", "ads", 0.04, 1, 0.558],
+  ["Can you build my website?", "website", 0.04, 1, 0.38],
+  ["I need a Shopify store.", "Shopify", 0.04, -1, 0.38],
+  ["Can AI reply to customers?", "AI", 0.96, 1, 0.38],
+  ["Can we automate orders?", "automate", 0.96, -1, 0.38],
+  ["Help me rank on Google.", "Google", 0.04, -1, 0.39],
+  ["Can you run my ads?", "ads", 0.96, 1, 0.39],
 ];
 
 interface LiftToken {
@@ -76,12 +76,14 @@ function measureLift(
 
       const h = 1.23 * F;
       const offset = (align - 0.5) * Math.max(0, S - w);
-      const gap = S * radius + 11;
+      const gap = S * radius + 8;
       const left = limit(offset - w / 2, -S / 2 + 3, S / 2 - w - 3);
       let top = side * gap - (side < 0 ? h : 0);
 
       // Keep distant labels inside available blue space on tighter mobile viewports
       if (viewportWidth <= 860) {
+        const mobileGap = side > 0 ? Math.max(gap, S * 0.48 + 10) : gap;
+        top = side * mobileGap - (side < 0 ? h : 0);
         top = limit(top, -S / 2 - 20, S / 2 + 44 - h);
       }
 

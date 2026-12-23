@@ -123,7 +123,7 @@ export function TeconzHero() {
                 height={941}
                 loading="eager"
                 fetchPriority="high"
-                decoding="sync"
+                decoding="async"
                 onLoad={checkAllLoaded}
               />
               <div className="teconz-layer teconz-layer--pcb">
@@ -137,7 +137,7 @@ export function TeconzHero() {
                   height={941}
                   loading="eager"
                   fetchPriority="high"
-                  decoding="sync"
+                  decoding="async"
                   onLoad={checkAllLoaded}
                 />
               </div>
@@ -151,7 +151,7 @@ export function TeconzHero() {
                   width={1672}
                   height={941}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   onLoad={checkAllLoaded}
                 />
               </div>
@@ -165,7 +165,7 @@ export function TeconzHero() {
                   width={1672}
                   height={941}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   onLoad={checkAllLoaded}
                 />
               </div>
@@ -179,7 +179,7 @@ export function TeconzHero() {
                   width={1672}
                   height={941}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   onLoad={checkAllLoaded}
                 />
               </div>

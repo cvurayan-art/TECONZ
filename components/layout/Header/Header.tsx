@@ -46,7 +46,7 @@ export function TeconzHeader() {
 
   React.useEffect(() => {
     if (selectedIndex === null) return
-    const timer = window.setTimeout(() => setSelectedIndex(null), 2000)
+    const timer = window.setTimeout(() => setSelectedIndex(null), 5000)
     return () => window.clearTimeout(timer)
   }, [selectedIndex, pathname])
 
